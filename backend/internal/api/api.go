@@ -12,9 +12,9 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 
-	"github.com/caiodev2112/ielts-trainer/backend/internal/lint"
-	"github.com/caiodev2112/ielts-trainer/backend/internal/prompts"
-	"github.com/caiodev2112/ielts-trainer/backend/internal/store"
+	"github.com/caio-andres/ielts-trainer/backend/internal/lint"
+	"github.com/caio-andres/ielts-trainer/backend/internal/prompts"
+	"github.com/caio-andres/ielts-trainer/backend/internal/store"
 )
 
 // Server wires the handlers to their dependencies.

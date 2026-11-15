@@ -1,4 +1,4 @@
-module github.com/caiodev2112/ielts-trainer/backend
+module github.com/caio-andres/ielts-trainer/backend
 
 go 1.24.7
 

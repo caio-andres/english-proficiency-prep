@@ -12,8 +12,8 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/caiodev2112/ielts-trainer/backend/internal/api"
-	"github.com/caiodev2112/ielts-trainer/backend/internal/store"
+	"github.com/caio-andres/ielts-trainer/backend/internal/api"
+	"github.com/caio-andres/ielts-trainer/backend/internal/store"
 )
 
 func main() {
