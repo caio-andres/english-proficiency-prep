@@ -1,0 +1,286 @@
+// Package store persists practice attempts.
+//
+// Store is an interface so the SQLite implementation can be swapped for
+// Postgres when this stops being a single-user tool. Nothing above this
+// package knows which backend is in use.
+package store
+
+import (
+	"context"
+	"database/sql"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"time"
+
+	_ "github.com/mattn/go-sqlite3"
+)
+
+// ErrNotFound is returned when an attempt id does not exist.
+var ErrNotFound = errors.New("not found")
+
+// Attempt is one completed practice answer and its analysis.
+type Attempt struct {
+	ID         int64           `json:"id"`
+	Task       string          `json:"task"`
+	Prompt     string          `json:"prompt"`
+	SourceURL  string          `json:"sourceUrl,omitempty"`
+	Answer     string          `json:"answer"`
+	WordCount  int             `json:"wordCount"`
+	DurationS  int             `json:"durationSeconds"`
+	Errors     int             `json:"errors"`
+	Warnings   int             `json:"warnings"`
+	Report     json.RawMessage `json:"report,omitempty"`
+	SelfBand   *float64        `json:"selfBand,omitempty"`
+	TeacherBnd *float64        `json:"teacherBand,omitempty"`
+	Notes      string          `json:"notes,omitempty"`
+	CreatedAt  time.Time       `json:"createdAt"`
+}
+
+// CategoryCount is how many findings of one category appeared, used for
+// the trend view that answers "which rule do I keep breaking?".
+type CategoryCount struct {
+	Category int    `json:"category"`
+	Name     string `json:"name"`
+	Count    int    `json:"count"`
+}
+
+// Store is the persistence contract.
+type Store interface {
+	Create(ctx context.Context, a *Attempt) (int64, error)
+	Get(ctx context.Context, id int64) (*Attempt, error)
+	List(ctx context.Context, task string, limit int) ([]Attempt, error)
+	SetBands(ctx context.Context, id int64, self, teacher *float64, notes string) error
+	Stats(ctx context.Context) (Stats, error)
+	Close() error
+}
+
+// Stats is the dashboard summary.
+type Stats struct {
+	TotalAttempts  int             `json:"totalAttempts"`
+	Task1Attempts  int             `json:"task1Attempts"`
+	Task2Attempts  int             `json:"task2Attempts"`
+	AvgErrors      float64         `json:"avgErrorsPerAttempt"`
+	AvgWords       float64         `json:"avgWordCount"`
+	LastSevenDays  int             `json:"attemptsLastSevenDays"`
+	WorstCategorys []CategoryCount `json:"worstCategories"`
+}
+
+const schema = `
+CREATE TABLE IF NOT EXISTS attempts (
+	id            INTEGER PRIMARY KEY AUTOINCREMENT,
+	task          TEXT    NOT NULL CHECK (task IN ('task1','task2')),
+	prompt        TEXT    NOT NULL DEFAULT '',
+	source_url    TEXT    NOT NULL DEFAULT '',
+	answer        TEXT    NOT NULL,
+	word_count    INTEGER NOT NULL DEFAULT 0,
+	duration_s    INTEGER NOT NULL DEFAULT 0,
+	errors        INTEGER NOT NULL DEFAULT 0,
+	warnings      INTEGER NOT NULL DEFAULT 0,
+	report        TEXT    NOT NULL DEFAULT '',
+	self_band     REAL,
+	teacher_band  REAL,
+	notes         TEXT    NOT NULL DEFAULT '',
+	created_at    DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_attempts_task    ON attempts(task);
+CREATE INDEX IF NOT EXISTS idx_attempts_created ON attempts(created_at DESC);
+
+CREATE TABLE IF NOT EXISTS findings (
+	id         INTEGER PRIMARY KEY AUTOINCREMENT,
+	attempt_id INTEGER NOT NULL REFERENCES attempts(id) ON DELETE CASCADE,
+	rule       TEXT    NOT NULL,
+	category   INTEGER NOT NULL,
+	cat_name   TEXT    NOT NULL DEFAULT '',
+	severity   TEXT    NOT NULL
+);
+
+CREATE INDEX IF NOT EXISTS idx_findings_attempt  ON findings(attempt_id);
+CREATE INDEX IF NOT EXISTS idx_findings_category ON findings(category);
+`
+
+type sqliteStore struct{ db *sql.DB }
+
+// OpenSQLite opens (and migrates) the database at path.
+func OpenSQLite(path string) (Store, error) {
+	db, err := sql.Open("sqlite3", path+"?_foreign_keys=on&_journal_mode=WAL&_busy_timeout=5000")
+	if err != nil {
+		return nil, fmt.Errorf("open sqlite: %w", err)
+	}
+	db.SetMaxOpenConns(1) // SQLite writes serialise anyway
+	if _, err := db.Exec(schema); err != nil {
+		db.Close()
+		return nil, fmt.Errorf("migrate: %w", err)
+	}
+	return &sqliteStore{db: db}, nil
+}
+
+func (s *sqliteStore) Close() error { return s.db.Close() }
+
+// Finding is the minimal shape Create needs to populate the trend table.
+type Finding struct {
+	Rule     string `json:"rule"`
+	Category int    `json:"category"`
+	CatName  string `json:"categoryName"`
+	Severity string `json:"severity"`
+}
+
+func (s *sqliteStore) Create(ctx context.Context, a *Attempt) (int64, error) {
+	tx, err := s.db.BeginTx(ctx, nil)
+	if err != nil {
+		return 0, err
+	}
+	defer tx.Rollback()
+
+	res, err := tx.ExecContext(ctx, `
+		INSERT INTO attempts (task, prompt, source_url, answer, word_count,
+		                      duration_s, errors, warnings, report, notes)
+		VALUES (?,?,?,?,?,?,?,?,?,?)`,
+		a.Task, a.Prompt, a.SourceURL, a.Answer, a.WordCount,
+		a.DurationS, a.Errors, a.Warnings, string(a.Report), a.Notes)
+	if err != nil {
+		return 0, fmt.Errorf("insert attempt: %w", err)
+	}
+	id, err := res.LastInsertId()
+	if err != nil {
+		return 0, err
+	}
+
+	// Explode the report's findings into rows so trends are a plain query
+	// rather than JSON parsing at read time.
+	if len(a.Report) > 0 {
+		var parsed struct{ Findings []Finding }
+		if err := json.Unmarshal(a.Report, &parsed); err == nil {
+			stmt, err := tx.PrepareContext(ctx, `
+				INSERT INTO findings (attempt_id, rule, category, cat_name, severity)
+				VALUES (?,?,?,?,?)`)
+			if err != nil {
+				return 0, err
+			}
+			defer stmt.Close()
+			for _, f := range parsed.Findings {
+				if _, err := stmt.ExecContext(ctx, id, f.Rule, f.Category, f.CatName, f.Severity); err != nil {
+					return 0, fmt.Errorf("insert finding: %w", err)
+				}
+			}
+		}
+	}
+	return id, tx.Commit()
+}
+
+const selectCols = `id, task, prompt, source_url, answer, word_count,
+	duration_s, errors, warnings, report, self_band, teacher_band, notes, created_at`
+
+func scanAttempt(sc interface{ Scan(...any) error }) (*Attempt, error) {
+	var a Attempt
+	var report string
+	if err := sc.Scan(&a.ID, &a.Task, &a.Prompt, &a.SourceURL, &a.Answer,
+		&a.WordCount, &a.DurationS, &a.Errors, &a.Warnings, &report,
+		&a.SelfBand, &a.TeacherBnd, &a.Notes, &a.CreatedAt); err != nil {
+		return nil, err
+	}
+	if report != "" {
+		a.Report = json.RawMessage(report)
+	}
+	return &a, nil
+}
+
+func (s *sqliteStore) Get(ctx context.Context, id int64) (*Attempt, error) {
+	row := s.db.QueryRowContext(ctx, `SELECT `+selectCols+` FROM attempts WHERE id = ?`, id)
+	a, err := scanAttempt(row)
+	if errors.Is(err, sql.ErrNoRows) {
+		return nil, ErrNotFound
+	}
+	return a, err
+}
+
+func (s *sqliteStore) List(ctx context.Context, task string, limit int) ([]Attempt, error) {
+	if limit <= 0 || limit > 200 {
+		limit = 50
+	}
+	q := `SELECT ` + selectCols + ` FROM attempts`
+	args := []any{}
+	if task != "" {
+		q += ` WHERE task = ?`
+		args = append(args, task)
+	}
+	q += ` ORDER BY created_at DESC, id DESC LIMIT ?`
+	args = append(args, limit)
+
+	rows, err := s.db.QueryContext(ctx, q, args...)
+	if err != nil {
+		return nil, err
+	}
+	defer rows.Close()
+
+	out := []Attempt{}
+	for rows.Next() {
+		a, err := scanAttempt(rows)
+		if err != nil {
+			return nil, err
+		}
+		a.Report = nil // keep the list response small
+		out = append(out, *a)
+	}
+	return out, rows.Err()
+}
+
+func (s *sqliteStore) SetBands(ctx context.Context, id int64, self, teacher *float64, notes string) error {
+	res, err := s.db.ExecContext(ctx, `
+		UPDATE attempts
+		   SET self_band    = COALESCE(?, self_band),
+		       teacher_band = COALESCE(?, teacher_band),
+		       notes        = CASE WHEN ? = '' THEN notes ELSE ? END
+		 WHERE id = ?`, self, teacher, notes, notes, id)
+	if err != nil {
+		return err
+	}
+	n, err := res.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if n == 0 {
+		return ErrNotFound
+	}
+	return nil
+}
+
+func (s *sqliteStore) Stats(ctx context.Context) (Stats, error) {
+	var st Stats
+	err := s.db.QueryRowContext(ctx, `
+		SELECT COUNT(*),
+		       COALESCE(SUM(task = 'task1'), 0),
+		       COALESCE(SUM(task = 'task2'), 0),
+		       COALESCE(AVG(errors), 0),
+		       COALESCE(AVG(word_count), 0),
+		       COALESCE(SUM(created_at >= datetime('now','-7 days')), 0)
+		  FROM attempts`).
+		Scan(&st.TotalAttempts, &st.Task1Attempts, &st.Task2Attempts,
+			&st.AvgErrors, &st.AvgWords, &st.LastSevenDays)
+	if err != nil {
+		return st, err
+	}
+
+	rows, err := s.db.QueryContext(ctx, `
+		SELECT category, MAX(cat_name), COUNT(*) AS n
+		  FROM findings
+		 WHERE severity = 'error'
+		 GROUP BY category
+		 ORDER BY n DESC
+		 LIMIT 5`)
+	if err != nil {
+		return st, err
+	}
+	defer rows.Close()
+
+	st.WorstCategorys = []CategoryCount{}
+	for rows.Next() {
+		var c CategoryCount
+		if err := rows.Scan(&c.Category, &c.Name, &c.Count); err != nil {
+			return st, err
+		}
+		st.WorstCategorys = append(st.WorstCategorys, c)
+	}
+	return st, rows.Err()
+}
