@@ -12,9 +12,9 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 
-	"github.com/caio-andres/ielts-trainer/backend/internal/lint"
-	"github.com/caio-andres/ielts-trainer/backend/internal/prompts"
-	"github.com/caio-andres/ielts-trainer/backend/internal/store"
+	"github.com/caio-andres/english-proficiency-prep/backend/internal/lint"
+	"github.com/caio-andres/english-proficiency-prep/backend/internal/prompts"
+	"github.com/caio-andres/english-proficiency-prep/backend/internal/store"
 )
 
 // Server wires the handlers to their dependencies.
@@ -265,12 +265,12 @@ func (s *Server) handleRandomChart(w http.ResponseWriter, _ *http.Request) {
 // reference page without duplicating the list.
 func (s *Server) handleRules(w http.ResponseWriter, _ *http.Request) {
 	type ruleInfo struct {
-		Name     string `json:"name"`
-		Category int    `json:"category"`
-		CatName  string `json:"categoryName"`
-		Severity string `json:"severity"`
+		Name     string      `json:"name"`
+		Category int         `json:"category"`
+		CatName  string      `json:"categoryName"`
+		Severity string      `json:"severity"`
 		Tasks    []lint.Task `json:"tasks,omitempty"`
-		Message  string `json:"message"`
+		Message  string      `json:"message"`
 	}
 	out := make([]ruleInfo, 0, len(lint.Rules()))
 	for _, r := range lint.Rules() {

@@ -1,4 +1,4 @@
-module github.com/caio-andres/ielts-trainer/backend
+module github.com/caio-andres/english-proficiency-prep/backend
 
 go 1.24.7
 
