@@ -22,12 +22,15 @@ export function ExamCountdown() {
     return () => clearInterval(id);
   }, []);
 
+  if (days === null) return null;
+
   return (
     <span
-      className="ml-auto font-mono text-xs tabular-nums text-neutral-500"
+      className="hidden shrink-0 items-center gap-1.5 rounded-full bg-surface px-2.5 py-1 text-xs font-medium tabular-nums text-muted ring-1 ring-line lg:flex"
       suppressHydrationWarning
     >
-      {days === null ? "" : days > 0 ? `${days} days to 18 Dec` : "exam day"}
+      <span className="size-1.5 rounded-full bg-accent" />
+      {days > 0 ? `${days} days to exam` : "Exam day"}
     </span>
   );
 }

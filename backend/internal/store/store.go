@@ -13,7 +13,7 @@ import (
 	"fmt"
 	"time"
 
-	_ "github.com/mattn/go-sqlite3"
+	_ "modernc.org/sqlite"
 )
 
 // ErrNotFound is returned when an attempt id does not exist.
@@ -22,6 +22,7 @@ var ErrNotFound = errors.New("not found")
 // Attempt is one completed practice answer and its analysis.
 type Attempt struct {
 	ID         int64           `json:"id"`
+	Exam       string          `json:"exam"`
 	Task       string          `json:"task"`
 	Prompt     string          `json:"prompt"`
 	SourceURL  string          `json:"sourceUrl,omitempty"`
@@ -52,6 +53,12 @@ type Store interface {
 	List(ctx context.Context, task string, limit int) ([]Attempt, error)
 	SetBands(ctx context.Context, id int64, self, teacher *float64, notes string) error
 	Stats(ctx context.Context) (Stats, error)
+
+	CreateResult(ctx context.Context, r *Result) (int64, error)
+	GetResult(ctx context.Context, id int64) (*Result, error)
+	ListResults(ctx context.Context, exam, module string, limit int) ([]Result, error)
+	Overview(ctx context.Context, exam string) ([]ModuleSummary, error)
+
 	Close() error
 }
 
@@ -98,13 +105,35 @@ CREATE TABLE IF NOT EXISTS findings (
 
 CREATE INDEX IF NOT EXISTS idx_findings_attempt  ON findings(attempt_id);
 CREATE INDEX IF NOT EXISTS idx_findings_category ON findings(category);
+
+CREATE TABLE IF NOT EXISTS results (
+	id          INTEGER PRIMARY KEY AUTOINCREMENT,
+	exam        TEXT    NOT NULL,
+	module      TEXT    NOT NULL,
+	ref_id      TEXT    NOT NULL DEFAULT '',
+	title       TEXT    NOT NULL DEFAULT '',
+	score       INTEGER,
+	max_score   INTEGER,
+	band        REAL,
+	duration_s  INTEGER NOT NULL DEFAULT 0,
+	detail      TEXT    NOT NULL DEFAULT '',
+	created_at  DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+
+CREATE INDEX IF NOT EXISTS idx_results_module ON results(exam, module, created_at DESC);
 `
+
+// migrations are additive changes for databases created before the
+// column existed. Each is applied only when the column is missing.
+var migrations = []struct{ table, column, ddl string }{
+	{"attempts", "exam", `ALTER TABLE attempts ADD COLUMN exam TEXT NOT NULL DEFAULT 'ielts-academic'`},
+}
 
 type sqliteStore struct{ db *sql.DB }
 
 // OpenSQLite opens (and migrates) the database at path.
 func OpenSQLite(path string) (Store, error) {
-	db, err := sql.Open("sqlite3", path+"?_foreign_keys=on&_journal_mode=WAL&_busy_timeout=5000")
+	db, err := sql.Open("sqlite", path+"?_pragma=foreign_keys(1)&_pragma=journal_mode(WAL)&_pragma=busy_timeout(5000)")
 	if err != nil {
 		return nil, fmt.Errorf("open sqlite: %w", err)
 	}
@@ -113,7 +142,36 @@ func OpenSQLite(path string) (Store, error) {
 		db.Close()
 		return nil, fmt.Errorf("migrate: %w", err)
 	}
+	for _, m := range migrations {
+		if err := addColumn(db, m.table, m.column, m.ddl); err != nil {
+			db.Close()
+			return nil, fmt.Errorf("migrate %s.%s: %w", m.table, m.column, err)
+		}
+	}
 	return &sqliteStore{db: db}, nil
+}
+
+func addColumn(db *sql.DB, table, column, ddl string) error {
+	rows, err := db.Query(`SELECT name FROM pragma_table_info(?)`, table)
+	if err != nil {
+		return err
+	}
+	defer rows.Close()
+	for rows.Next() {
+		var name string
+		if err := rows.Scan(&name); err != nil {
+			return err
+		}
+		if name == column {
+			return nil
+		}
+	}
+	if err := rows.Err(); err != nil {
+		return err
+	}
+	rows.Close()
+	_, err = db.Exec(ddl)
+	return err
 }
 
 func (s *sqliteStore) Close() error { return s.db.Close() }
@@ -134,10 +192,10 @@ func (s *sqliteStore) Create(ctx context.Context, a *Attempt) (int64, error) {
 	defer tx.Rollback()
 
 	res, err := tx.ExecContext(ctx, `
-		INSERT INTO attempts (task, prompt, source_url, answer, word_count,
+		INSERT INTO attempts (exam, task, prompt, source_url, answer, word_count,
 		                      duration_s, errors, warnings, report, notes)
-		VALUES (?,?,?,?,?,?,?,?,?,?)`,
-		a.Task, a.Prompt, a.SourceURL, a.Answer, a.WordCount,
+		VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
+		a.Exam, a.Task, a.Prompt, a.SourceURL, a.Answer, a.WordCount,
 		a.DurationS, a.Errors, a.Warnings, string(a.Report), a.Notes)
 	if err != nil {
 		return 0, fmt.Errorf("insert attempt: %w", err)
@@ -169,13 +227,13 @@ func (s *sqliteStore) Create(ctx context.Context, a *Attempt) (int64, error) {
 	return id, tx.Commit()
 }
 
-const selectCols = `id, task, prompt, source_url, answer, word_count,
+const selectCols = `id, exam, task, prompt, source_url, answer, word_count,
 	duration_s, errors, warnings, report, self_band, teacher_band, notes, created_at`
 
 func scanAttempt(sc interface{ Scan(...any) error }) (*Attempt, error) {
 	var a Attempt
 	var report string
-	if err := sc.Scan(&a.ID, &a.Task, &a.Prompt, &a.SourceURL, &a.Answer,
+	if err := sc.Scan(&a.ID, &a.Exam, &a.Task, &a.Prompt, &a.SourceURL, &a.Answer,
 		&a.WordCount, &a.DurationS, &a.Errors, &a.Warnings, &report,
 		&a.SelfBand, &a.TeacherBnd, &a.Notes, &a.CreatedAt); err != nil {
 		return nil, err

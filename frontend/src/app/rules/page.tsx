@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
+import { Alert, Loading, PageHeader, SectionLabel } from "@/components/ui";
+import { OFFLINE_MESSAGE } from "@/lib/api";
 
 interface RuleInfo {
   name: string;
@@ -37,39 +39,35 @@ export default function RulesPage() {
   }, [rules]);
 
   if (error) {
-    return (
-      <p className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-900 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">
-        Cannot reach the API — is the Go server running on :8080?
-      </p>
-    );
+    return <Alert>{OFFLINE_MESSAGE}</Alert>;
   }
 
-  if (!rules) return <p className="text-sm text-neutral-500">Loading…</p>;
+  if (!rules) return <Loading />;
 
   return (
-    <div className="space-y-6">
-      <p className="max-w-2xl text-sm text-neutral-600 dark:text-neutral-400">
+    <div className="space-y-8">
+      <PageHeader eyebrow="Writing & Speaking feedback" title="Rules">
         {rules.length} rules, grouped by error family. Every finding in the
         writing pad points at one of these, so a repeated finding names the rule
         to drill rather than the sentence to patch.
-      </p>
+      </PageHeader>
 
       {grouped.map((g) => (
         <section key={g.name}>
-          <h2 className="mb-2 text-xs font-semibold uppercase tracking-wide text-neutral-500">
+          <SectionLabel className="mb-3">
             {g.name}
             <span className="ml-2 font-mono normal-case opacity-60">
               {g.items.length}
             </span>
-          </h2>
+          </SectionLabel>
           <ul className="space-y-1.5">
             {g.items.map((r) => (
               <li
                 key={r.name}
-                className="rounded-lg border border-black/10 bg-white p-3 text-sm dark:border-white/15 dark:bg-neutral-900"
+                className="rounded-xl border border-line bg-surface p-4 text-sm"
               >
                 <div className="flex flex-wrap items-center gap-2">
-                  <code className="font-mono text-xs text-neutral-500">
+                  <code className="font-mono text-xs text-muted">
                     {r.name}
                   </code>
                   <span
@@ -86,7 +84,7 @@ export default function RulesPage() {
                   {r.tasks?.map((t) => (
                     <span
                       key={t}
-                      className="rounded bg-neutral-100 px-1.5 py-0.5 text-[10px] font-medium uppercase text-neutral-600 dark:bg-neutral-800 dark:text-neutral-400"
+                      className="rounded bg-surface-2 px-1.5 py-0.5 text-[10px] font-medium uppercase text-muted"
                     >
                       {t}
                     </span>

@@ -1,46 +1,111 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { api, ApiError } from "@/lib/api";
+import { api, ApiError, OFFLINE_MESSAGE } from "@/lib/api";
+import { WRITING_CRITERIA } from "@/lib/bands";
 import {
-  TASK_LABEL,
   TASK_SECONDS,
-  type ChartSource,
   type RandomEssay,
   type Report,
   type Task,
+  type Visual,
 } from "@/lib/types";
 import { ChecklistPanel } from "./ChecklistPanel";
+import { CriteriaRater, criteriaBand } from "./CriteriaRater";
 import { FindingsPanel } from "./FindingsPanel";
 import { Timer } from "./Timer";
+import { TaskVisual } from "./writing/TaskVisual";
+import {
+  Alert,
+  Button,
+  Card,
+  cx,
+  formatBand,
+  PageHeader,
+  Segmented,
+  SectionLabel,
+} from "./ui";
 
 /** How long to wait after the last keystroke before analysing. */
 const DEBOUNCE_MS = 700;
 
+const SPEC: Record<Task, { minutes: number; min: number; target: number }> = {
+  task1: { minutes: 20, min: 150, target: 170 },
+  task2: { minutes: 40, min: 250, target: 280 },
+};
+
+const TYPE_LABEL: Record<string, string> = {
+  opinion: "Opinion (agree / disagree)",
+  discussion: "Discussion (both views + opinion)",
+  evaluation: "Advantages vs disadvantages",
+  "problem-solution": "Problem & solution",
+  "two-part": "Two-part question",
+};
+
 export function WritingPad() {
-  const [task, setTask] = useState<Task>("task2");
-  const [prompt, setPrompt] = useState("");
-  const [sourceUrl, setSourceUrl] = useState("");
-  const [structure, setStructure] = useState("");
+  const [task, setTask] = useState<Task>("task1");
+  const [visual, setVisual] = useState<Visual | null>(null);
+  const [essay, setEssay] = useState<RandomEssay | null>(null);
+  const [custom, setCustom] = useState<string | null>(null);
   const [answer, setAnswer] = useState("");
   const [report, setReport] = useState<Report | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [savedId, setSavedId] = useState<number | null>(null);
-  const [elapsed, setElapsed] = useState(0);
+  const [panel, setPanel] = useState<"findings" | "structure">("findings");
+  const [reveal, setReveal] = useState(false);
+  const [scores, setScores] = useState<Record<string, number>>({});
+  const [bandSaved, setBandSaved] = useState(false);
 
-  // Track how long the attempt actually took, which is the number worth
-  // watching in the final two weeks of practice.
+  // How long the attempt actually took — the number worth watching in
+  // the final weeks.
   const startedAt = useRef<number | null>(null);
 
-  useEffect(() => {
-    if (answer.length > 0 && startedAt.current === null) {
-      startedAt.current = Date.now();
+  // ── Prompts ──────────────────────────────────────────────────────────
+  const fetchPrompt = useCallback(async (t: Task, not?: string) => {
+    try {
+      if (t === "task1") {
+        const v = await api.randomVisual(not);
+        setVisual(v);
+      } else {
+        const e = await api.randomEssay();
+        setEssay(e);
+      }
+      setCustom(null);
+      setError(null);
+    } catch {
+      setError(OFFLINE_MESSAGE);
     }
-  }, [answer]);
+  }, []);
 
-  // Debounced analysis. Aborts in flight so a fast typist never sees a
-  // stale report land after a newer one.
+  // First prompt for each task. Written out rather than calling
+  // fetchPrompt so every state update stays inside a promise callback.
+  useEffect(() => {
+    let live = true;
+    const load: Promise<void> =
+      task === "task1"
+        ? api.randomVisual().then((v) => {
+            if (live) setVisual(v);
+          })
+        : api.randomEssay().then((e) => {
+            if (live) setEssay(e);
+          });
+    load
+      .then(() => {
+        if (!live) return;
+        setCustom(null);
+        setError(null);
+      })
+      .catch(() => {
+        if (live) setError(OFFLINE_MESSAGE);
+      });
+    return () => {
+      live = false;
+    };
+  }, [task]);
+
+  // ── Live analysis ────────────────────────────────────────────────────
+  // Aborts in flight so a fast typist never sees a stale report land.
   useEffect(() => {
     if (answer.trim() === "") return;
     const ctl = new AbortController();
@@ -55,257 +120,350 @@ export function WritingPad() {
         })
         .catch((e: unknown) => {
           if (ctl.signal.aborted) return;
-          setError(
-            e instanceof ApiError
-              ? `API: ${e.message}`
-              : "Cannot reach the API — is the Go server running on :8080?",
-          );
+          setError(e instanceof ApiError ? `API: ${e.message}` : OFFLINE_MESSAGE);
         });
     }, DEBOUNCE_MS);
-
     return () => {
       ctl.abort();
       clearTimeout(id);
     };
   }, [answer, task]);
 
-  const loadPrompt = useCallback(async () => {
-    setError(null);
-    try {
-      if (task === "task2") {
-        const r: RandomEssay = await api.randomEssay();
-        setPrompt(r.essay.question);
-        setStructure(`${r.essay.type} — ${r.structure}`);
-        setSourceUrl("");
-      } else {
-        const c: ChartSource = await api.randomChart();
-        setPrompt(`${c.name} (${c.chartKind}). ${c.lookFor}`);
-        setStructure("");
-        setSourceUrl(c.url);
-      }
-    } catch {
-      setError("Cannot reach the API — is the Go server running on :8080?");
-    }
-  }, [task]);
+  const promptText =
+    custom ??
+    (task === "task1" ? (visual?.prompt ?? "") : (essay?.essay.question ?? ""));
 
-  const submit = useCallback(async () => {
+  const resetAttempt = () => {
+    setAnswer("");
+    setReport(null);
+    setSavedId(null);
+    setReveal(false);
+    setScores({});
+    setBandSaved(false);
+    startedAt.current = null;
+  };
+
+  const submit = async () => {
     if (answer.trim() === "") return;
     setSaving(true);
     setError(null);
     try {
       const res = await api.submit({
         task,
-        prompt,
-        sourceUrl,
+        prompt: promptText,
         answer,
         durationSeconds:
           startedAt.current !== null
             ? Math.round((Date.now() - startedAt.current) / 1000)
-            : elapsed,
+            : 0,
       });
       setSavedId(res.id);
       setReport(res.report);
+      setReveal(true);
     } catch (e: unknown) {
       setError(e instanceof ApiError ? `Could not save: ${e.message}` : "Could not save.");
     } finally {
       setSaving(false);
     }
-  }, [answer, task, prompt, sourceUrl, elapsed]);
+  };
 
-  const handleExpire = useCallback(
-    () => setElapsed(TASK_SECONDS[task]),
-    [task],
-  );
+  const criteria = WRITING_CRITERIA[task];
+  const selfBand = criteriaBand(criteria, scores);
 
-  const reset = useCallback(() => {
-    setAnswer("");
-    setReport(null);
-    setSavedId(null);
-    setElapsed(0);
-    startedAt.current = null;
-  }, []);
+  const saveBand = async () => {
+    if (savedId === null || selfBand === undefined) return;
+    try {
+      await api.setBands(savedId, {
+        selfBand,
+        notes: criteria.map((c) => `${c.short} ${scores[c.id]}`).join(" · "),
+      });
+      setBandSaved(true);
+    } catch {
+      setError("Could not save the band.");
+    }
+  };
 
   // Derived, not stored: an empty textarea has no report by definition.
   const shown = answer.trim() === "" ? null : report;
-
+  const spec = SPEC[task];
   const words = shown?.wordCount ?? 0;
-  const min = shown?.minWords ?? (task === "task1" ? 150 : 250);
-  const target = shown?.targetWords ?? (task === "task1" ? 170 : 280);
+  const passed = shown?.checklist.filter((c) => c.passed).length ?? 0;
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[1fr_22rem]">
-      {/* ── Writing column ───────────────────────────────────────────── */}
-      <div className="space-y-4">
-        <div className="flex flex-wrap items-center gap-2">
-          {(["task1", "task2"] as Task[]).map((t) => (
-            <button
-              key={t}
-              onClick={() => {
-                setTask(t);
-                reset();
-                setPrompt("");
-                setStructure("");
-                setSourceUrl("");
-              }}
-              className={`rounded-md px-3 py-1.5 text-sm font-medium transition ${
-                task === t
-                  ? "bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900"
-                  : "border border-black/15 hover:bg-neutral-100 dark:border-white/20 dark:hover:bg-neutral-800"
-              }`}
-            >
-              {TASK_LABEL[t]}
-            </button>
-          ))}
-          <button
-            onClick={loadPrompt}
-            className="ml-auto rounded-md border border-black/15 px-3 py-1.5 text-sm transition hover:bg-neutral-100 dark:border-white/20 dark:hover:bg-neutral-800"
-          >
-            {task === "task2" ? "Random question" : "Random chart source"}
-          </button>
-        </div>
-
-        <div className="rounded-lg border border-black/10 bg-white p-4 dark:border-white/15 dark:bg-neutral-900">
-          <label
-            htmlFor="prompt"
-            className="text-xs font-semibold uppercase tracking-wide text-neutral-500"
-          >
-            Prompt
-          </label>
-          <textarea
-            id="prompt"
-            value={prompt}
-            onChange={(e) => setPrompt(e.target.value)}
-            rows={2}
-            placeholder={
-              task === "task2"
-                ? "Paste the essay question, or hit Random question."
-                : "Describe the chart you are working from, or hit Random chart source."
-            }
-            className="mt-2 w-full resize-y rounded-md border border-black/10 bg-transparent p-2 text-sm outline-none focus:border-neutral-400 dark:border-white/15"
+    <div>
+      <PageHeader
+        eyebrow="IELTS Academic · Writing · 60 minutes in total"
+        title="Writing"
+        actions={
+          <Segmented
+            value={task}
+            onChange={(t) => {
+              setTask(t);
+              resetAttempt();
+            }}
+            options={[
+              { value: "task1", label: "Task 1 · Report" },
+              { value: "task2", label: "Task 2 · Essay" },
+            ]}
           />
-          {sourceUrl && (
-            <a
-              href={sourceUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="mt-2 inline-block text-xs text-sky-700 underline dark:text-sky-400"
-            >
-              Open the chart ↗
-            </a>
-          )}
-          {structure && (
-            <p className="mt-2 text-xs text-neutral-500">
-              <span className="font-semibold uppercase">Type:</span> {structure}
-            </p>
-          )}
+        }
+      >
+        {task === "task1"
+          ? "Describe a graph, table, chart or process in at least 150 words. Report what the data shows — no opinions, no causes."
+          : "Write an argumentative essay of at least 250 words. It carries twice the weight of Task 1."}
+      </PageHeader>
+
+      {error && (
+        <div className="mb-6">
+          <Alert>{error}</Alert>
         </div>
+      )}
 
-        <div className="rounded-lg border border-black/10 bg-white dark:border-white/15 dark:bg-neutral-900">
-          <textarea
-            value={answer}
-            onChange={(e) => setAnswer(e.target.value)}
-            rows={20}
-            spellCheck={false}
-            placeholder={
-              "Four paragraphs. Separate them with a blank line.\n\n" +
-              (task === "task1"
-                ? "1 Paraphrase the prompt\n2 Overview — no numbers\n3 Detail, group one\n4 Detail, group two"
-                : "1 Paraphrase + your position\n2 First argument: claim, explanation, example\n3 Second argument\n4 Conclusion")
-            }
-            className="w-full resize-y rounded-t-lg bg-transparent p-4 font-serif text-[15px] leading-7 outline-none"
-          />
-
-          <div className="flex flex-wrap items-center gap-4 border-t border-black/10 px-4 py-2.5 text-xs dark:border-white/15">
-            <span className="font-mono tabular-nums">
-              <span
-                className={
-                  words < min
-                    ? "text-red-600 dark:text-red-400"
-                    : words < target
-                      ? "text-amber-600 dark:text-amber-400"
-                      : "text-emerald-600 dark:text-emerald-400"
-                }
+      <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1.1fr)]">
+        {/* ── Prompt ─────────────────────────────────────────────────── */}
+        <div className="lg:sticky lg:top-20 lg:self-start">
+          <Card className="p-5 sm:p-6">
+            <div className="mb-4 flex flex-wrap items-center gap-2">
+              <SectionLabel className="mr-auto">
+                Writing {task === "task1" ? "Task 1" : "Task 2"}
+              </SectionLabel>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => {
+                  void fetchPrompt(task, visual?.id);
+                  resetAttempt();
+                }}
               >
-                {words}
-              </span>
-              <span className="text-neutral-400"> / {min} min · {target} target</span>
-            </span>
-
-            {shown && (
-              <span className="text-neutral-500">
-                {shown.paragraphs} paragraph{shown.paragraphs === 1 ? "" : "s"}
-              </span>
-            )}
-
-            {shown && (
-              <span className="flex gap-2 font-medium">
-                <span className="text-red-600 dark:text-red-400">
-                  {shown.counts.errors} err
-                </span>
-                <span className="text-amber-600 dark:text-amber-400">
-                  {shown.counts.warnings} warn
-                </span>
-                <span className="text-sky-600 dark:text-sky-400">
-                  {shown.counts.hints} hint
-                </span>
-              </span>
-            )}
-
-            <div className="ml-auto flex gap-2">
-              <button
-                onClick={reset}
-                className="rounded border border-black/15 px-2.5 py-1 transition hover:bg-neutral-100 dark:border-white/20 dark:hover:bg-neutral-800"
+                New prompt
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                onClick={() => setCustom(custom === null ? "" : null)}
               >
-                Clear
-              </button>
-              <button
-                onClick={submit}
-                disabled={saving || answer.trim() === ""}
-                className="rounded bg-neutral-900 px-2.5 py-1 font-medium text-white transition hover:bg-neutral-700 disabled:opacity-40 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-300"
-              >
-                {saving ? "Saving…" : "Save attempt"}
-              </button>
+                {custom === null ? "Use my own" : "Use the bank"}
+              </Button>
             </div>
-          </div>
+
+            <div className="space-y-3 text-[15px] leading-relaxed">
+              <p className="text-sm text-muted">
+                You should spend about {spec.minutes} minutes on this task.
+              </p>
+
+              {custom !== null ? (
+                <textarea
+                  value={custom}
+                  onChange={(e) => setCustom(e.target.value)}
+                  rows={4}
+                  placeholder={
+                    task === "task1"
+                      ? "Paste the Task 1 instructions for the chart you are working from."
+                      : "Paste the essay question."
+                  }
+                  className="w-full resize-y rounded-lg border border-line bg-surface-2/50 p-3 text-sm outline-none focus:border-accent"
+                />
+              ) : task === "task1" ? (
+                visual && (
+                  <>
+                    <p className="font-medium">{visual.prompt}</p>
+                    <p>
+                      Summarise the information by selecting and reporting the
+                      main features, and make comparisons where relevant.
+                    </p>
+                  </>
+                )
+              ) : (
+                essay && (
+                  <>
+                    <p>Write about the following topic:</p>
+                    <blockquote className="rounded-lg bg-surface-2 px-4 py-3 font-serif text-[16px] font-medium leading-relaxed">
+                      {essay.essay.question}
+                    </blockquote>
+                    <p>
+                      Give reasons for your answer and include any relevant
+                      examples from your own knowledge or experience.
+                    </p>
+                  </>
+                )
+              )}
+
+              <p className="font-medium">Write at least {spec.min} words.</p>
+            </div>
+
+            {task === "task1" && custom === null && visual && (
+              <div className="mt-5">
+                <TaskVisual v={visual} />
+              </div>
+            )}
+
+            {custom === null && (
+              <details
+                className="mt-5 rounded-xl border border-line p-4"
+                open={reveal}
+                onToggle={(e) => setReveal((e.target as HTMLDetailsElement).open)}
+              >
+                <summary className="cursor-pointer text-sm font-medium">
+                  {task === "task1"
+                    ? "What an examiner expects to see"
+                    : "Question type and structure"}
+                </summary>
+                <div className="mt-3 space-y-2 text-sm leading-relaxed text-muted">
+                  {task === "task1" &&
+                    visual?.keyFeatures.map((k) => (
+                      <p key={k} className="flex gap-2">
+                        <span className="text-writing">•</span>
+                        {k}
+                      </p>
+                    ))}
+                  {task === "task2" && essay && (
+                    <>
+                      <p>
+                        <span className="font-semibold text-ink">
+                          {TYPE_LABEL[essay.essay.type] ?? essay.essay.type}
+                        </span>{" "}
+                        · {essay.essay.topic}
+                      </p>
+                      <p>{essay.structure}</p>
+                      {essay.essay.guidance && <p>{essay.essay.guidance}</p>}
+                    </>
+                  )}
+                </div>
+              </details>
+            )}
+          </Card>
         </div>
 
-        {error && (
-          <p className="rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-900 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200">
-            {error}
-          </p>
-        )}
+        {/* ── Answer ─────────────────────────────────────────────────── */}
+        <div className="space-y-6">
+          <Card className="overflow-hidden">
+            <div className="flex items-center gap-3 border-b border-line px-4 py-2.5">
+              <Timer key={task} seconds={TASK_SECONDS[task]} />
+              <span className="ml-auto font-mono text-sm tabular-nums">
+                <span
+                  className={cx(
+                    "font-semibold",
+                    words < spec.min
+                      ? "text-red-600 dark:text-red-400"
+                      : words < spec.target
+                        ? "text-amber-600 dark:text-amber-400"
+                        : "text-emerald-600 dark:text-emerald-400",
+                  )}
+                >
+                  {words}
+                </span>
+                <span className="text-muted"> / {spec.min} words</span>
+              </span>
+            </div>
 
-        {savedId !== null && (
-          <p className="rounded-lg border border-emerald-300 bg-emerald-50 p-3 text-sm text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200">
-            Saved as attempt #{savedId}. It is now in your history and counts
-            toward the weekly target.
-          </p>
-        )}
+            <textarea
+              value={answer}
+              onChange={(e) => {
+                if (startedAt.current === null) startedAt.current = Date.now();
+                setAnswer(e.target.value);
+              }}
+              rows={22}
+              spellCheck={false}
+              placeholder={
+                "Separate paragraphs with a blank line.\n\n" +
+                (task === "task1"
+                  ? "1  Paraphrase the prompt\n2  Overview — the main trends, no numbers\n3  Details, first group\n4  Details, second group"
+                  : "1  Paraphrase the question + your position\n2  First main idea: claim, explanation, example\n3  Second main idea\n4  Conclusion")
+              }
+              className="block w-full resize-y bg-transparent px-5 py-4 font-serif text-[16px] leading-8 outline-none placeholder:font-sans placeholder:text-sm placeholder:leading-7 placeholder:text-muted/70"
+            />
+
+            <div className="flex flex-wrap items-center gap-3 border-t border-line px-4 py-2.5 text-xs">
+              {shown ? (
+                <span className="flex gap-3 font-medium">
+                  <span className="text-red-600 dark:text-red-400">
+                    {shown.counts.errors} errors
+                  </span>
+                  <span className="text-amber-600 dark:text-amber-400">
+                    {shown.counts.warnings} warnings
+                  </span>
+                  <span className="text-muted">
+                    {shown.paragraphs} paragraph{shown.paragraphs === 1 ? "" : "s"}
+                  </span>
+                </span>
+              ) : (
+                <span className="text-muted">Feedback appears as you type.</span>
+              )}
+              <div className="ml-auto flex gap-2">
+                <Button size="sm" variant="ghost" onClick={resetAttempt}>
+                  Clear
+                </Button>
+                <Button
+                  size="sm"
+                  variant="primary"
+                  onClick={() => void submit()}
+                  disabled={saving || answer.trim() === "" || savedId !== null}
+                >
+                  {savedId !== null ? "Saved" : saving ? "Saving…" : "Finish & save"}
+                </Button>
+              </div>
+            </div>
+          </Card>
+
+          {savedId !== null && (
+            <Card className="p-5">
+              <div className="mb-4 flex items-baseline justify-between">
+                <SectionLabel>Mark it against the band descriptors</SectionLabel>
+                {bandSaved && (
+                  <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
+                    Band {formatBand(selfBand)} saved
+                  </span>
+                )}
+              </div>
+              <CriteriaRater
+                criteria={criteria}
+                values={scores}
+                onChange={(id, b) => {
+                  setScores((s) => ({ ...s, [id]: b }));
+                  setBandSaved(false);
+                }}
+              />
+              <div className="mt-4 flex justify-end">
+                <Button
+                  variant="primary"
+                  size="sm"
+                  disabled={selfBand === undefined || bandSaved}
+                  onClick={() => void saveBand()}
+                >
+                  Save band
+                </Button>
+              </div>
+            </Card>
+          )}
+
+          {shown && (
+            <Card className="p-5">
+              <div className="mb-4 flex items-center justify-between">
+                <Segmented
+                  size="sm"
+                  value={panel}
+                  onChange={setPanel}
+                  options={[
+                    {
+                      value: "findings",
+                      label: `Language · ${shown.findings.filter((f) => f.severity !== "hint").length}`,
+                    },
+                    {
+                      value: "structure",
+                      label: `Structure · ${passed}/${shown.checklist.length}`,
+                    },
+                  ]}
+                />
+              </div>
+              {panel === "findings" ? (
+                <FindingsPanel findings={shown.findings} compact />
+              ) : (
+                <ChecklistPanel checklist={shown.checklist} />
+              )}
+            </Card>
+          )}
+        </div>
       </div>
-
-      {/* ── Side column ──────────────────────────────────────────────── */}
-      <aside className="space-y-4">
-        <Timer
-          key={task}
-          seconds={TASK_SECONDS[task]}
-          onExpire={handleExpire}
-        />
-
-        {shown && <ChecklistPanel checklist={shown.checklist} />}
-
-        {shown && shown.findings.length > 0 && (
-          <div>
-            <h3 className="mb-2 text-xs font-semibold uppercase tracking-wide text-neutral-500">
-              Findings
-            </h3>
-            <FindingsPanel findings={shown.findings} compact />
-          </div>
-        )}
-
-        {shown && shown.findings.length === 0 && (
-          <FindingsPanel findings={[]} />
-        )}
-      </aside>
     </div>
   );
 }

@@ -1,0 +1,220 @@
+{
+  "part1": [
+    {
+      "topic": "Work or studies",
+      "opening": true,
+      "questions": [
+        "Do you work or are you a student?",
+        "What do you enjoy most about your work or studies?",
+        "Is there anything you find difficult about it?",
+        "Would you like to change your job or subject in the future? Why?"
+      ]
+    },
+    {
+      "topic": "Your hometown",
+      "opening": true,
+      "questions": [
+        "Where is your hometown?",
+        "What do you like most about living there?",
+        "How has your hometown changed in recent years?",
+        "Would you recommend it as a place for tourists to visit? Why or why not?"
+      ]
+    },
+    {
+      "topic": "Your home",
+      "opening": true,
+      "questions": [
+        "Do you live in a house or an apartment?",
+        "Which room in your home do you spend the most time in?",
+        "What would you like to change about your home?",
+        "Do you plan to live there for a long time?"
+      ]
+    },
+    {
+      "topic": "Reading",
+      "questions": [
+        "Do you enjoy reading? Why or why not?",
+        "What kinds of things do you usually read?",
+        "Do you prefer reading on paper or on a screen?",
+        "Did you read much when you were a child?"
+      ]
+    },
+    {
+      "topic": "Weather",
+      "questions": [
+        "What kind of weather do you like best?",
+        "What is the weather usually like where you live?",
+        "Does the weather ever affect your mood?",
+        "Do you check the weather forecast? How often?"
+      ]
+    },
+    {
+      "topic": "Music",
+      "questions": [
+        "What kind of music do you listen to?",
+        "When do you usually listen to music?",
+        "Have you ever learned to play a musical instrument?",
+        "Do you prefer listening to music alone or with other people?"
+      ]
+    },
+    {
+      "topic": "Transport",
+      "questions": [
+        "How do you usually travel around your city?",
+        "Is public transport good where you live?",
+        "Do you think people will use cars less in the future?",
+        "Have you ever had a problem while travelling?"
+      ]
+    },
+    {
+      "topic": "Food and cooking",
+      "questions": [
+        "Do you like cooking? Why or why not?",
+        "What is a typical meal in your country?",
+        "Do you prefer eating at home or in restaurants?",
+        "Has your diet changed since you were a child?"
+      ]
+    },
+    {
+      "topic": "Mobile phones",
+      "questions": [
+        "How often do you use your mobile phone?",
+        "What do you mainly use it for?",
+        "Could you live without a phone for a week?",
+        "At what age do you think children should have their own phone?"
+      ]
+    },
+    {
+      "topic": "Mornings",
+      "questions": [
+        "Are you a morning person?",
+        "What do you usually do in the first hour after you wake up?",
+        "Is your morning routine different at weekends?",
+        "What would make your mornings more pleasant?"
+      ]
+    },
+    {
+      "topic": "Friends",
+      "questions": [
+        "How often do you see your friends?",
+        "What do you usually do together?",
+        "Is it easy to make new friends as an adult?",
+        "Do you prefer having a few close friends or many friends?"
+      ]
+    }
+  ],
+  "part2": [
+    {
+      "id": "skill-learned",
+      "task": "Describe a skill that took you a long time to learn.",
+      "bullets": ["what the skill was", "when and how you learned it", "why it took you a long time"],
+      "explain": "and explain how you feel about this skill now.",
+      "theme": "Learning and skills",
+      "part3": [
+        "Which skills do you think are most important for young people to learn today?",
+        "Should practical skills such as cooking be taught at school?",
+        "Is it better to learn a skill from a teacher or by yourself, for example online?",
+        "Why do some people give up when learning something difficult?",
+        "How might the skills employers want change over the next twenty years?"
+      ]
+    },
+    {
+      "id": "place-relax",
+      "task": "Describe a place where you like to relax.",
+      "bullets": ["where it is", "how often you go there", "what you do there"],
+      "explain": "and explain why you find it relaxing.",
+      "theme": "Leisure and stress",
+      "part3": [
+        "Why do people find it difficult to relax nowadays?",
+        "Do you think cities provide enough green spaces for people?",
+        "Is it the responsibility of employers to reduce stress at work?",
+        "How do the ways people relax differ between generations?",
+        "Do you think technology helps people relax or makes it harder?"
+      ]
+    },
+    {
+      "id": "useful-object",
+      "task": "Describe a piece of technology you find useful.",
+      "bullets": ["what it is", "when you got it", "how often you use it"],
+      "explain": "and explain why it is useful to you.",
+      "theme": "Technology",
+      "part3": [
+        "How has technology changed the way people communicate?",
+        "Do older people find it harder to adapt to new technology? Why?",
+        "Some people say we rely too much on technology. Do you agree?",
+        "What are the risks of children using technology from an early age?",
+        "Which recent invention do you think has had the greatest impact on society?"
+      ]
+    },
+    {
+      "id": "helpful-person",
+      "task": "Describe a person who has helped you in an important way.",
+      "bullets": ["who the person is", "how you know them", "what they did to help you"],
+      "explain": "and explain why this help was important to you.",
+      "theme": "Helping others",
+      "part3": [
+        "Why do some people enjoy helping others more than others do?",
+        "Should schools encourage students to do voluntary work?",
+        "Do people help their neighbours less than they did in the past?",
+        "Is it the government's job or the community's job to support people in need?",
+        "How can large companies contribute to society?"
+      ]
+    },
+    {
+      "id": "journey-remember",
+      "task": "Describe a journey you remember well.",
+      "bullets": ["where you went", "who you travelled with", "how you travelled"],
+      "explain": "and explain why you remember this journey well.",
+      "theme": "Travel and tourism",
+      "part3": [
+        "Why do people enjoy travelling to other countries?",
+        "What are the negative effects of tourism on popular destinations?",
+        "Do you think people will travel less in the future because of the environment?",
+        "Is it better to travel independently or as part of an organised tour?",
+        "How has the internet changed the way people plan their holidays?"
+      ]
+    },
+    {
+      "id": "goal-achieved",
+      "task": "Describe a goal you achieved that you were proud of.",
+      "bullets": ["what the goal was", "when you set it", "what you did to achieve it"],
+      "explain": "and explain why you were proud of achieving it.",
+      "theme": "Ambition and success",
+      "part3": [
+        "Is it important for young people to set long-term goals?",
+        "How do people measure success in your country?",
+        "Do you think competition at school is good for children?",
+        "Why do some people achieve their goals while others do not?",
+        "Is luck more important than hard work for success?"
+      ]
+    },
+    {
+      "id": "book-film",
+      "task": "Describe a book or film that made you think differently about something.",
+      "bullets": ["what it was", "when you read or watched it", "what it was about"],
+      "explain": "and explain how it changed your thinking.",
+      "theme": "Media and ideas",
+      "part3": [
+        "Do films and books have a real influence on people's opinions?",
+        "Should governments control the content of films for young people?",
+        "Why are films based on true stories so popular?",
+        "Will people still read books in fifty years' time?",
+        "How do news media shape what the public thinks is important?"
+      ]
+    },
+    {
+      "id": "change-city",
+      "task": "Describe a change you would like to see in the place where you live.",
+      "bullets": ["what the change is", "why it is needed", "how it could be made"],
+      "explain": "and explain how this change would affect people living there.",
+      "theme": "Cities and planning",
+      "part3": [
+        "What are the main problems facing large cities today?",
+        "Should local residents have a say in how their city develops?",
+        "Why do so many young people move from the countryside to cities?",
+        "How can governments make housing more affordable?",
+        "What will cities look like in the future?"
+      ]
+    }
+  ]
+}

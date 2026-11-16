@@ -1,0 +1,335 @@
+{
+  "id": "ielts-ac-listening-01",
+  "title": "Listening — Practice Test 1",
+  "minutes": 30,
+  "sections": [
+    {
+      "title": "Part 1",
+      "context": "A telephone conversation between a man and a receptionist at a leisure centre.",
+      "speakers": [
+        { "name": "Narrator", "gender": "male" },
+        { "name": "Receptionist", "gender": "female" },
+        { "name": "Daniel", "gender": "male" }
+      ],
+      "script": [
+        { "speaker": "Narrator", "text": "Part 1. You will hear a telephone conversation between a man and a receptionist at a leisure centre. First, you have some time to look at questions 1 to 6.", "pause": 20 },
+        { "speaker": "Narrator", "text": "Now listen carefully and answer questions 1 to 6." },
+        { "speaker": "Receptionist", "text": "Good morning, Greenfield Leisure Centre, Anna speaking. How can I help?" },
+        { "speaker": "Daniel", "text": "Oh, hello. I've just moved to the area and I'm interested in joining the centre. Could you tell me how it works?" },
+        { "speaker": "Receptionist", "text": "Of course. I can actually take your details over the phone now if you like, and then you just come in to collect your card." },
+        { "speaker": "Daniel", "text": "That would be great." },
+        { "speaker": "Receptionist", "text": "Right. Can I have your full name, please?" },
+        { "speaker": "Daniel", "text": "Yes, it's Daniel Thornbury." },
+        { "speaker": "Receptionist", "text": "Could you spell the surname for me?" },
+        { "speaker": "Daniel", "text": "Sure. T. H. O. R. N. B. U. R. Y." },
+        { "speaker": "Receptionist", "text": "Thank you. And your address?" },
+        { "speaker": "Daniel", "text": "It's 27 Elmwood Road. That's E. L. M. W. O. O. D." },
+        { "speaker": "Receptionist", "text": "Elmwood Road. Lovely, that's only five minutes from us. And a contact number?" },
+        { "speaker": "Daniel", "text": "My mobile is 0 7 7 0 0, 9 1 4, 3 2 5. Oh, sorry, no. The last part is 3 5 2. I always get that wrong." },
+        { "speaker": "Receptionist", "text": "So that's 0 7 7 0 0, 9 1 4, 3 5 2." },
+        { "speaker": "Daniel", "text": "That's right." },
+        { "speaker": "Receptionist", "text": "Now, we have three types of membership. Full membership is forty-five pounds a month, and lets you use everything at any time. Off-peak membership is thirty-five pounds a month. That covers the gym and the pool before four p.m. on weekdays, and all day at weekends. And then there's a family option, which is seventy pounds." },
+        { "speaker": "Daniel", "text": "Hmm. I was thinking of full membership, but actually I work from home most days, so I can come during the day. I'll go for off-peak." },
+        { "speaker": "Receptionist", "text": "Good choice. And if you pay by direct debit, rather than by card each month, there's a small discount, so it comes to thirty-two pounds." },
+        { "speaker": "Daniel", "text": "Direct debit is fine." },
+        { "speaker": "Receptionist", "text": "So that's thirty-two pounds a month. When would you like to start?" },
+        { "speaker": "Daniel", "text": "As soon as possible, really. Could I start on the first of June?" },
+        { "speaker": "Receptionist", "text": "The first is a Saturday, and new memberships always begin on a weekday, I'm afraid. So the earliest would be Monday the third." },
+        { "speaker": "Daniel", "text": "Monday the third of June, then." },
+        { "speaker": "Narrator", "text": "Before you hear the rest of the conversation, you have some time to look at questions 7 to 10.", "pause": 15 },
+        { "speaker": "Narrator", "text": "Now listen and answer questions 7 to 10." },
+        { "speaker": "Receptionist", "text": "Now, let me tell you what's included. Your membership comes with a free induction session with one of our trainers. They'll show you how to use the equipment safely and help you set up a programme." },
+        { "speaker": "Daniel", "text": "Is that the same as a personal training session?" },
+        { "speaker": "Receptionist", "text": "No, personal training is charged separately. The induction is just the introduction. When you come in to collect your membership card, you'll need to bring a passport photo. We used to take pictures at reception, but the camera's broken at the moment." },
+        { "speaker": "Daniel", "text": "OK, a passport photo. And how do I book classes? Do I ring up?" },
+        { "speaker": "Receptionist", "text": "Not any more. Bookings used to be by phone or at reception, but everything is now done through the app. You can download it once you have your membership number." },
+        { "speaker": "Daniel", "text": "Great. One last thing. Is there parking?" },
+        { "speaker": "Receptionist", "text": "Yes, the car park is free for members. It used to be limited to two hours, but since the new extension opened, we've increased it to three hours." },
+        { "speaker": "Daniel", "text": "Perfect. Thank you so much for your help." },
+        { "speaker": "Receptionist", "text": "You're welcome, Mr Thornbury. See you on the third." },
+        { "speaker": "Narrator", "text": "That is the end of Part 1. You now have half a minute to check your answers.", "pause": 30 }
+      ],
+      "groups": [
+        {
+          "type": "completion",
+          "instructions": "Complete the form below. Write ONE WORD AND/OR A NUMBER for each answer.",
+          "title": "Greenfield Leisure Centre — New Membership",
+          "questions": [
+            { "number": 1, "prompt": "Surname: ___", "answer": ["Thornbury"], "explanation": "Spelled out: T-H-O-R-N-B-U-R-Y." },
+            { "number": 2, "prompt": "Address: 27 ___ Road", "answer": ["Elmwood"], "explanation": "Spelled out: E-L-M-W-O-O-D." },
+            { "number": 3, "prompt": "Mobile number: ___", "answer": ["07700 914 352", "07700914352", "07700 914352", "07700-914-352"], "explanation": "He first says 325, then corrects it to 352." },
+            { "number": 4, "prompt": "Type of membership: ___", "answer": ["off-peak", "off peak", "offpeak"], "explanation": "He considers full membership, then chooses off-peak." },
+            { "number": 5, "prompt": "Monthly cost by direct debit: £___", "answer": ["32", "£32", "thirty-two", "thirty two"], "explanation": "£35 normally, £32 by direct debit. £45 is the full membership." },
+            { "number": 6, "prompt": "Start date: Monday ___ June", "answer": ["3", "3rd", "third", "the third"], "explanation": "The 1st is a Saturday, so the earliest is Monday the 3rd." }
+          ]
+        },
+        {
+          "type": "completion",
+          "instructions": "Complete the notes below. Write ONE WORD AND/OR A NUMBER for each answer.",
+          "title": "What is included",
+          "questions": [
+            { "number": 7, "prompt": "A free ___ session with a trainer", "answer": ["induction"], "explanation": "Personal training is charged separately — the trap." },
+            { "number": 8, "prompt": "Bring a ___ photo to collect the card", "answer": ["passport", "passport-size", "passport-sized"], "explanation": "“you'll need to bring a passport photo”." },
+            { "number": 9, "prompt": "Book classes through the ___", "answer": ["app"], "explanation": "Phone and reception bookings are the old system." },
+            { "number": 10, "prompt": "Free parking for up to ___ hours", "answer": ["3", "three"], "explanation": "It used to be two hours; now it is three." }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Part 2",
+      "context": "A talk given to new volunteers at a nature reserve.",
+      "speakers": [
+        { "name": "Narrator", "gender": "male" },
+        { "name": "Rachel", "gender": "female" }
+      ],
+      "script": [
+        { "speaker": "Narrator", "text": "Part 2. You will hear a talk given to new volunteers at a nature reserve. First, you have some time to look at questions 11 to 15.", "pause": 20 },
+        { "speaker": "Narrator", "text": "Now listen carefully and answer questions 11 to 15." },
+        { "speaker": "Rachel", "text": "Good morning, everyone, and welcome to Westbrook Nature Reserve. My name's Rachel Moore, and I'm the volunteer coordinator here. Thank you all for coming along this morning. I'm going to start with a bit of background, then explain how volunteering works, and finally I'll take you through the different areas of the reserve." },
+        { "speaker": "Rachel", "text": "Now, visitors often assume that this land was always countryside, and it's true that there were a few sheep grazing here in the nineteenth century. But for most of the twentieth century, this site was a working gravel quarry, and that's why we have so many lakes today. They're the old pits, which filled with water once digging stopped in 1974. The reserve itself opened in 1990." },
+        { "speaker": "Rachel", "text": "As for volunteering, we're very flexible. Some of our volunteers come in every single week, which is fantastic, but we know not everyone can manage that. What we do ask is that you give us at least two days a month, so that you stay familiar with the site and the safety procedures." },
+        { "speaker": "Rachel", "text": "So what will you actually be doing? Well, that depends on the season. In spring and summer there's a lot of path maintenance, and helping with events. In the winter, which is when most of you will start, you might expect to be counting birds, but that's done by our specialist survey team. And the paths are mostly repaired by outside contractors these days. So for new volunteers, the winter work is mainly cutting back scrub, the willow and bramble that would otherwise take over the open areas." },
+        { "speaker": "Rachel", "text": "One important point about the north lake. In spring, please keep away from the shoreline there. The paths are perfectly dry, and there's no work going on, but that's where the great crested grebes and several other species build their nests, and they're very easily disturbed." },
+        { "speaker": "Rachel", "text": "And finally, food. The visitor centre café gives volunteers a ten percent discount on hot drinks, but we're not able to provide lunch, so please do bring your own. There's a fridge in the volunteer room." },
+        { "speaker": "Narrator", "text": "Before you hear the rest of the talk, you have some time to look at questions 16 to 20.", "pause": 20 },
+        { "speaker": "Narrator", "text": "Now listen and answer questions 16 to 20." },
+        { "speaker": "Rachel", "text": "Right, let me tell you about the main areas you'll be working in. First, the Reed Bed, on the western side. It's one of the largest in the county, and last autumn we built a new viewing platform there, so visitors can now see right across it." },
+        { "speaker": "Rachel", "text": "Next is Kingfisher Hide. It's on the main lake, and people often hope to see otters there, but to be honest, they're much more often spotted from the river path. What's special about Kingfisher Hide is that it's the only hide with a level, paved approach and a wide door, so it's fully accessible to wheelchair users." },
+        { "speaker": "Rachel", "text": "Then there's the Meadow. Until two years ago this was rough grassland, but last winter, volunteers planted over two thousand native trees there, oak, hazel and field maple, so please take care not to damage the young trees." },
+        { "speaker": "Rachel", "text": "Willow Island, in the middle of the south lake, is where we've had problems with disturbance in the past. So it's now closed to the public completely, and only staff go there, by boat, a few times a year." },
+        { "speaker": "Rachel", "text": "And finally, the Education Barn, near the main entrance. This is where we host local primary schools. We have around forty school visits a year, and some of you may like to help with those. We're actually well staffed for school visits at the moment. Where we really need more help is the weekend events team, so do talk to me about that afterwards." },
+        { "speaker": "Narrator", "text": "That is the end of Part 2. You now have half a minute to check your answers.", "pause": 30 }
+      ],
+      "groups": [
+        {
+          "type": "mcq",
+          "instructions": "Choose the correct letter, A, B or C.",
+          "questions": [
+            {
+              "number": 11, "prompt": "For most of the twentieth century, the land was used as",
+              "options": [
+                { "key": "A", "text": "a farm." },
+                { "key": "B", "text": "a quarry." },
+                { "key": "C", "text": "a military site." }
+              ],
+              "answer": ["B"], "explanation": "Sheep grazed there in the 1800s, but it was a gravel quarry for most of the 1900s."
+            },
+            {
+              "number": 12, "prompt": "Volunteers are asked to work at least",
+              "options": [
+                { "key": "A", "text": "one day a week." },
+                { "key": "B", "text": "two days a month." },
+                { "key": "C", "text": "one weekend a month." }
+              ],
+              "answer": ["B"], "explanation": "“at least two days a month” — weekly volunteers are welcome but not required."
+            },
+            {
+              "number": 13, "prompt": "What will new volunteers mainly do in winter?",
+              "options": [
+                { "key": "A", "text": "cut back plants" },
+                { "key": "B", "text": "count birds" },
+                { "key": "C", "text": "repair paths" }
+              ],
+              "answer": ["A"], "explanation": "Bird counts are done by specialists and paths by contractors."
+            },
+            {
+              "number": 14, "prompt": "Why should volunteers avoid the north lake in spring?",
+              "options": [
+                { "key": "A", "text": "The paths are flooded." },
+                { "key": "B", "text": "Birds are nesting there." },
+                { "key": "C", "text": "Work is being carried out." }
+              ],
+              "answer": ["B"], "explanation": "Paths are dry and no work is going on; grebes nest there."
+            },
+            {
+              "number": 15, "prompt": "What does the speaker say about lunch?",
+              "options": [
+                { "key": "A", "text": "It is provided free on Saturdays." },
+                { "key": "B", "text": "Volunteers should bring their own." },
+                { "key": "C", "text": "It is served at a discount in the café." }
+              ],
+              "answer": ["B"], "explanation": "The discount is on hot drinks only; lunch is not provided."
+            }
+          ]
+        },
+        {
+          "type": "matching",
+          "instructions": "What does the speaker say about each area of the reserve? Choose FIVE answers from the box and write the correct letter, A–G, next to Questions 16–20.",
+          "title": "Features",
+          "options": [
+            { "key": "A", "text": "suitable for wheelchair users" },
+            { "key": "B", "text": "closed to the public" },
+            { "key": "C", "text": "the best place to see otters" },
+            { "key": "D", "text": "has a new viewing platform" },
+            { "key": "E", "text": "needs more volunteers" },
+            { "key": "F", "text": "used for school visits" },
+            { "key": "G", "text": "recently planted with trees" }
+          ],
+          "questions": [
+            { "number": 16, "prompt": "The Reed Bed", "answer": ["D"], "explanation": "“last autumn we built a new viewing platform there”." },
+            { "number": 17, "prompt": "Kingfisher Hide", "answer": ["A"], "explanation": "Otters are seen from the river path, not here; the hide is fully accessible." },
+            { "number": 18, "prompt": "The Meadow", "answer": ["G"], "explanation": "Over two thousand native trees planted last winter." },
+            { "number": 19, "prompt": "Willow Island", "answer": ["B"], "explanation": "“closed to the public completely”." },
+            { "number": 20, "prompt": "The Education Barn", "answer": ["F"], "explanation": "School visits are well staffed — it is the events team that needs help." }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Part 3",
+      "context": "Two students, Maya and Tom, discussing a research project on food waste.",
+      "speakers": [
+        { "name": "Narrator", "gender": "male" },
+        { "name": "Maya", "gender": "female" },
+        { "name": "Tom", "gender": "male" }
+      ],
+      "script": [
+        { "speaker": "Narrator", "text": "Part 3. You will hear two students, Maya and Tom, discussing a research project on food waste. First, you have some time to look at questions 21 to 25.", "pause": 20 },
+        { "speaker": "Narrator", "text": "Now listen carefully and answer questions 21 to 25." },
+        { "speaker": "Tom", "text": "So, Maya, we need to get the draft report to Doctor Ellis by Friday. Shall we go through it section by section?" },
+        { "speaker": "Maya", "text": "Yes, but first I think we should agree on how we explain why we chose the topic. Doctor Ellis gave us a list of suggestions, but we didn't use any of them, did we?" },
+        { "speaker": "Tom", "text": "No. And I wouldn't say we chose it because it was easy. Collecting the data was a lot harder than we expected." },
+        { "speaker": "Maya", "text": "Definitely not easy! Really, it came from what we'd both seen in the canteen. Those huge bins full of food at the end of every lunch." },
+        { "speaker": "Tom", "text": "Right. That should go at the start. Then the method. We originally planned to use questionnaires, didn't we?" },
+        { "speaker": "Maya", "text": "We did, but the pilot showed people just don't report their waste honestly. And the canteen's own records only show what's ordered, not what's thrown away. So in the end we weighed the leftovers on every tray that came back, over two weeks." },
+        { "speaker": "Tom", "text": "Which was hard work, but much more reliable. Now, the results. I expected the biggest category to be vegetables." },
+        { "speaker": "Maya", "text": "So did I. But vegetables were only third. What really surprised me was the bread. Almost a quarter of everything thrown away was bread rolls that came free with the meal." },
+        { "speaker": "Tom", "text": "Yes. And the difference between days was smaller than I thought. Friday was no different from the rest of the week." },
+        { "speaker": "Maya", "text": "Now, the causes. You think it's mainly because students don't have enough time to finish their meals?" },
+        { "speaker": "Tom", "text": "Well, lots of people do rush between lectures." },
+        { "speaker": "Maya", "text": "Maybe, but the timing data doesn't support that. Most people stayed for twenty minutes or more. And it isn't the quality either. Satisfaction scores were high. I really think the portions are simply too big. A standard main course here is much larger than the recommended serving." },
+        { "speaker": "Tom", "text": "I suppose the data does point that way. OK, I'll go with that. And what about Mrs Clarke, the canteen manager? I thought she'd be defensive, but she was really helpful." },
+        { "speaker": "Maya", "text": "She was. She hasn't changed anything yet, she says she needs the evidence first, but she's asked if she can have a copy of the report when it's finished." },
+        { "speaker": "Tom", "text": "Then we'd better make it good!" },
+        { "speaker": "Narrator", "text": "Before you hear the rest of the discussion, you have some time to look at questions 26 to 30.", "pause": 20 },
+        { "speaker": "Narrator", "text": "Now listen and answer questions 26 to 30." },
+        { "speaker": "Tom", "text": "OK, let's look at each section. The introduction. I think it's fine as it is." },
+        { "speaker": "Maya", "text": "Agreed. It's short and it sets up the problem clearly. Leave it. What about the literature review? It's nearly two thousand words." },
+        { "speaker": "Tom", "text": "Far too long for a report of this length. We need to cut it down. Maybe to half that." },
+        { "speaker": "Maya", "text": "Yes, let's shorten it. Then the methodology. I think it's missing something. The reader doesn't know why we rejected questionnaires." },
+        { "speaker": "Tom", "text": "Hmm, but that's actually in the discussion section already. Why don't we just merge the methodology with that part of the discussion? Then it's all in one place." },
+        { "speaker": "Maya", "text": "Good idea. Combine them. The results section has all those tables of daily weights. They take up six pages." },
+        { "speaker": "Tom", "text": "The tables are important, but they interrupt the reading. Let's put them in the appendix and just keep the summary chart in the main text." },
+        { "speaker": "Maya", "text": "Fine. And the recommendations? Should we add more data to support them?" },
+        { "speaker": "Tom", "text": "The data's fine. The problem is the wording. They're too vague. Reduce portion sizes isn't enough." },
+        { "speaker": "Maya", "text": "I agree. We need to rewrite them completely, with specific targets and costs." },
+        { "speaker": "Tom", "text": "Right. I'll start on that tonight." },
+        { "speaker": "Narrator", "text": "That is the end of Part 3. You now have half a minute to check your answers.", "pause": 30 }
+      ],
+      "groups": [
+        {
+          "type": "mcq",
+          "instructions": "Choose the correct letter, A, B or C.",
+          "questions": [
+            {
+              "number": 21, "prompt": "Why did the students choose food waste as their topic?",
+              "options": [
+                { "key": "A", "text": "Their tutor suggested it." },
+                { "key": "B", "text": "The data was easy to collect." },
+                { "key": "C", "text": "They had noticed a problem in the canteen." }
+              ],
+              "answer": ["C"], "explanation": "They used none of the tutor's suggestions, and data collection was hard."
+            },
+            {
+              "number": 22, "prompt": "How did they measure the amount of waste?",
+              "options": [
+                { "key": "A", "text": "by using questionnaires" },
+                { "key": "B", "text": "by weighing leftovers" },
+                { "key": "C", "text": "by checking the canteen's records" }
+              ],
+              "answer": ["B"], "explanation": "Questionnaires were unreliable and the records only show orders."
+            },
+            {
+              "number": 23, "prompt": "What surprised the students about the results?",
+              "options": [
+                { "key": "A", "text": "the amount of bread thrown away" },
+                { "key": "B", "text": "the amount of vegetables thrown away" },
+                { "key": "C", "text": "the lower level of waste on Fridays" }
+              ],
+              "answer": ["A"], "explanation": "Almost a quarter of the waste was free bread rolls."
+            },
+            {
+              "number": 24, "prompt": "Maya believes the main cause of the waste is",
+              "options": [
+                { "key": "A", "text": "large portion sizes." },
+                { "key": "B", "text": "poor-quality food." },
+                { "key": "C", "text": "students' lack of time." }
+              ],
+              "answer": ["A"], "explanation": "Tom suggests time; Maya rejects time and quality in favour of portion size."
+            },
+            {
+              "number": 25, "prompt": "What do the students say about the canteen manager?",
+              "options": [
+                { "key": "A", "text": "She was unwilling to help." },
+                { "key": "B", "text": "She has already made changes." },
+                { "key": "C", "text": "She would like to read the report." }
+              ],
+              "answer": ["C"], "explanation": "She hasn't changed anything yet but asked for a copy of the report."
+            }
+          ]
+        },
+        {
+          "type": "matching",
+          "instructions": "What do the students decide to do with each section of their report? Choose FIVE answers from the box and write the correct letter, A–F, next to Questions 26–30.",
+          "title": "Decisions",
+          "options": [
+            { "key": "A", "text": "leave it unchanged" },
+            { "key": "B", "text": "shorten it" },
+            { "key": "C", "text": "combine it with another section" },
+            { "key": "D", "text": "move part of it to an appendix" },
+            { "key": "E", "text": "rewrite it" },
+            { "key": "F", "text": "add more data" }
+          ],
+          "questions": [
+            { "number": 26, "prompt": "Introduction", "answer": ["A"], "explanation": "“Leave it.”" },
+            { "number": 27, "prompt": "Literature review", "answer": ["B"], "explanation": "“let's shorten it”." },
+            { "number": 28, "prompt": "Methodology", "answer": ["C"], "explanation": "Merge it with part of the discussion." },
+            { "number": 29, "prompt": "Results", "answer": ["D"], "explanation": "Tables go to the appendix." },
+            { "number": 30, "prompt": "Recommendations", "answer": ["E"], "explanation": "More data is rejected — “The data's fine” — they will rewrite them." }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Part 4",
+      "context": "A university lecture about urban heat islands.",
+      "speakers": [
+        { "name": "Narrator", "gender": "male" },
+        { "name": "Lecturer", "gender": "female" }
+      ],
+      "script": [
+        { "speaker": "Narrator", "text": "Part 4. You will hear a lecture about urban heat islands. First, you have some time to look at questions 31 to 40.", "pause": 30 },
+        { "speaker": "Narrator", "text": "Now listen carefully and answer questions 31 to 40." },
+        { "speaker": "Lecturer", "text": "Good afternoon. Today's lecture is about a phenomenon that affects almost every large city on the planet: the urban heat island. Simply put, this is the observation that cities are warmer than the countryside around them. On some evenings, by as much as ten degrees Celsius." },
+        { "speaker": "Lecturer", "text": "Let's start with the causes. The first is the materials cities are made of. Natural surfaces like grass and soil reflect a fair amount of sunlight, but dark surfaces, such as roofs and especially asphalt, absorb most of it, and then release that heat slowly. Concrete plays a role too, but it's generally lighter in colour, so it's the asphalt on roads and car parks that does the most damage." },
+        { "speaker": "Lecturer", "text": "The second cause is the lack of vegetation. Plants cool their surroundings by releasing water through their leaves, which then evaporates. A process called evapotranspiration. Replace a park with a car park, and you lose that cooling entirely." },
+        { "speaker": "Lecturer", "text": "Third, cities generate heat themselves. Vehicles, air-conditioning units, which pump heat out of buildings and into the street, and industry all add to the total. And finally, the shape of the city matters. Tall buildings close together trap heat and block the wind. Interestingly, this means the heat island effect is usually strongest not in the afternoon, but at night, when the countryside cools quickly and the city holds on to its warmth." },
+        { "speaker": "Lecturer", "text": "So, what are the consequences? The most obvious is energy. In hot weather, demand for electricity rises sharply as people turn on air conditioning, which of course produces more heat, so it's a vicious circle. Then there's health. Heatwaves are dangerous for everyone, but the people most at risk are the elderly, particularly those who live alone. In the 2003 European heatwave, the great majority of excess deaths were among people over seventy-five. Higher temperatures also speed up the chemical reactions that produce ground-level ozone, so heat islands make air quality worse." },
+        { "speaker": "Lecturer", "text": "Finally, what can be done? One of the simplest measures is the so-called cool roof. Roofs are painted white, or covered with a reflective material, so they bounce sunlight back rather than absorbing it. On a summer afternoon, a white roof can be thirty degrees cooler than a dark one. Green roofs, that is, roofs covered with plants, are more expensive, but they also absorb rainwater and provide a habitat for insects, including bees, which is a real bonus in a city." },
+        { "speaker": "Lecturer", "text": "Perhaps the most impressive example of a city-wide approach comes from Medellín, in Colombia. Starting in 2016, the city created thirty green corridors, planting trees and shrubs along eighteen roads and twelve waterways. Within three years, temperatures in those areas had fallen by around two degrees, and the project won international awards. What makes it particularly interesting is that much of the planting was done by local residents who were trained as gardeners, so it created jobs as well." },
+        { "speaker": "Lecturer", "text": "In the next lecture, we'll look at how climate change is likely to interact with all of this." },
+        { "speaker": "Narrator", "text": "That is the end of the listening test. You now have two minutes to check your answers.", "pause": 30 }
+      ],
+      "groups": [
+        {
+          "type": "completion",
+          "instructions": "Complete the notes below. Write ONE WORD ONLY for each answer.",
+          "title": "Urban heat islands",
+          "questions": [
+            { "number": 31, "prompt": "Causes — dark surfaces, especially ___, absorb most sunlight", "answer": ["asphalt"], "explanation": "Concrete is mentioned but is lighter in colour." },
+            { "number": 32, "prompt": "Causes — a lack of ___ means less cooling by evaporation", "answer": ["vegetation"], "explanation": "“the lack of vegetation”." },
+            { "number": 33, "prompt": "Causes — heat from vehicles, air conditioning and ___", "answer": ["industry"], "explanation": "“Vehicles, air-conditioning units … and industry”." },
+            { "number": 34, "prompt": "Causes — the effect is usually strongest at ___", "answer": ["night"], "explanation": "“not in the afternoon, but at night”." },
+            { "number": 35, "prompt": "Effects — higher demand for ___", "answer": ["electricity"], "explanation": "“demand for electricity rises sharply”." },
+            { "number": 36, "prompt": "Effects — greatest health risk to ___ people", "answer": ["elderly", "old", "older"], "explanation": "“the people most at risk are the elderly”." },
+            { "number": 37, "prompt": "Effects — air ___ gets worse because of ozone", "answer": ["quality"], "explanation": "“heat islands make air quality worse”." },
+            { "number": 38, "prompt": "Solutions — cool roofs are painted ___", "answer": ["white"], "explanation": "“Roofs are painted white”." },
+            { "number": 39, "prompt": "Solutions — green roofs provide a habitat for ___", "answer": ["insects", "bees"], "explanation": "“a habitat for insects, including bees”." },
+            { "number": 40, "prompt": "Solutions — Medellín planted green corridors along roads and ___", "answer": ["waterways"], "explanation": "“eighteen roads and twelve waterways”." }
+          ]
+        }
+      ]
+    }
+  ]
+}

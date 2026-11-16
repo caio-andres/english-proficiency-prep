@@ -5,10 +5,10 @@ import type { Finding, Severity } from "@/lib/types";
 
 const SEVERITY_STYLE: Record<Severity, string> = {
   error:
-    "border-red-300 bg-red-50 text-red-900 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200",
+    "border-red-200 bg-red-50 text-red-900 dark:border-red-900 dark:bg-red-950/40 dark:text-red-200",
   warning:
-    "border-amber-300 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200",
-  hint: "border-sky-300 bg-sky-50 text-sky-900 dark:border-sky-900 dark:bg-sky-950/40 dark:text-sky-200",
+    "border-amber-200 bg-amber-50 text-amber-900 dark:border-amber-900 dark:bg-amber-950/40 dark:text-amber-200",
+  hint: "border-sky-200 bg-sky-50 text-sky-900 dark:border-sky-900 dark:bg-sky-950/40 dark:text-sky-200",
 };
 
 const SEVERITY_LABEL: Record<Severity, string> = {
@@ -35,9 +35,9 @@ export function FindingsPanel({ findings, compact = false }: Props) {
 
   if (findings.length === 0) {
     return (
-      <div className="rounded-lg border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200">
+      <div className="rounded-xl border border-emerald-300 bg-emerald-50 p-4 text-sm text-emerald-900 dark:border-emerald-900 dark:bg-emerald-950/40 dark:text-emerald-200">
         Nothing flagged. Mechanics are clean — which is the entry fee, not the
-        ceiling. Check the structure panel next.
+        ceiling.
       </div>
     );
   }
@@ -47,7 +47,7 @@ export function FindingsPanel({ findings, compact = false }: Props) {
       {!showHints && hintCount > 0 && (
         <button
           onClick={() => setShowHints(true)}
-          className="text-xs text-neutral-500 underline hover:text-neutral-800 dark:hover:text-neutral-200"
+          className="text-xs text-muted underline hover:text-ink"
         >
           Show {hintCount} hint{hintCount === 1 ? "" : "s"}
         </button>
@@ -57,7 +57,7 @@ export function FindingsPanel({ findings, compact = false }: Props) {
         {visible.map((f, i) => (
           <li
             key={`${f.rule}-${f.line ?? 0}-${i}`}
-            className={`rounded-lg border p-3 text-sm ${SEVERITY_STYLE[f.severity]}`}
+            className={`rounded-xl border p-3.5 text-sm ${SEVERITY_STYLE[f.severity]}`}
           >
             <div className="flex flex-wrap items-center gap-2">
               <span className="rounded bg-black/10 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide dark:bg-white/15">

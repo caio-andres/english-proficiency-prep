@@ -1,26 +1,85 @@
 @import "tailwindcss";
 
+/*
+ * Design tokens. Components use the semantic names (canvas, surface,
+ * line, ink, muted, accent) so the dark theme is one block below rather
+ * than a dark: variant on every element.
+ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
+  --canvas: #f6f6f3;
+  --surface: #ffffff;
+  --surface-2: #f2f2ee;
+  --line: #e4e3de;
+  --ink: #1b1b19;
+  --muted: #6d6c66;
+  --accent: #3f4cd1;
+  --accent-ink: #ffffff;
+  --accent-soft: #eceefe;
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --listening: #0e8fb8;
+  --reading: #13926b;
+  --writing: #c27a12;
+  --speaking: #c8466b;
 }
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+    --canvas: #0f0f11;
+    --surface: #17171a;
+    --surface-2: #1e1e22;
+    --line: #2b2b31;
+    --ink: #ececea;
+    --muted: #9b9a95;
+    --accent: #8e98ff;
+    --accent-ink: #0f0f11;
+    --accent-soft: #22254a;
+
+    --listening: #46b8de;
+    --reading: #3fc597;
+    --writing: #e3a03f;
+    --speaking: #ec7697;
   }
 }
 
+@theme inline {
+  --color-canvas: var(--canvas);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-ink: var(--ink);
+  --color-muted: var(--muted);
+  --color-accent: var(--accent);
+  --color-accent-ink: var(--accent-ink);
+  --color-accent-soft: var(--accent-soft);
+  --color-listening: var(--listening);
+  --color-reading: var(--reading);
+  --color-writing: var(--writing);
+  --color-speaking: var(--speaking);
+
+  --font-sans: ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto,
+    "Helvetica Neue", Arial, sans-serif;
+  --font-serif: Charter, "Bitstream Charter", "Sitka Text", Cambria, Georgia,
+    serif;
+  --font-mono: ui-monospace, "Cascadia Code", "SF Mono", Menlo, Consolas,
+    monospace;
+}
+
+html {
+  color-scheme: light dark;
+}
+
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background: var(--canvas);
+  color: var(--ink);
+  font-family: var(--font-sans);
+}
+
+::selection {
+  background: var(--accent-soft);
+}
+
+/* Quiet scrollbars for the split reading panes. */
+.scroll-thin {
+  scrollbar-width: thin;
+  scrollbar-color: var(--line) transparent;
 }

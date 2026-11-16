@@ -1,0 +1,217 @@
+{
+  "id": "ielts-ac-reading-01",
+  "title": "Academic Reading — Practice Test 1",
+  "minutes": 60,
+  "sections": [
+    {
+      "title": "Passage 1",
+      "context": "You should spend about 20 minutes on Questions 1–13, which are based on Reading Passage 1.",
+      "heading": "The Comeback of the Tram",
+      "paragraphs": [
+        { "text": "In the first half of the twentieth century, trams were the backbone of public transport in hundreds of cities across Europe, North America and Australia. By 1920, the United States alone had more than 70,000 kilometres of street-railway track. Yet within four decades most of these networks had vanished. In Britain, the last first-generation system outside Blackpool closed in Glasgow in 1962, and in France only three cities — Lille, Marseille and Saint-Étienne — kept any trams at all." },
+        { "text": "The decline is often blamed on a conspiracy by car and tyre manufacturers, but historians now regard this explanation as too simple. Many tram companies were privately owned and had been forced by municipal contracts to keep fares low while paying for the maintenance of the road between the rails. When their tracks and vehicles reached the end of their working lives in the 1930s and 1940s, few could afford to replace them. Buses, by contrast, needed no fixed infrastructure and could be rerouted overnight as suburbs expanded. To the city engineers of the post-war period, the tram looked like an obstacle to the free flow of private cars." },
+        { "text": "The revival began quietly. Edmonton, in Canada, opened a modern light-rail line in 1978, and San Diego followed in 1981, building its first route along an existing freight corridor at a fraction of the cost of a metro. In Europe, the turning point is usually dated to 1985, when Nantes in western France reintroduced trams after a gap of almost half a century. Grenoble followed in 1987 with a vehicle that had a low floor along most of its length — a design that allowed wheelchair users and parents with pushchairs to board without steps, and which has since become the industry standard." },
+        { "text": "Why did cities return to a technology they had so recently discarded? Part of the answer lies in capacity. A single modern tram can carry around 300 passengers, roughly the same as four standard buses, but needs only one driver. Trams also produce no exhaust at street level, an advantage that has grown in importance as cities face stricter air-quality rules. Perhaps most significantly, a tram line is permanent in a way that a bus route is not. Property developers, knowing that the rails will still be there in twenty years, are more willing to invest along them. Studies in several French cities have found that land values within 500 metres of new tram stops rose by between 7 and 15 percent in the decade after opening." },
+        { "text": "Planners have also learned to use the construction itself as an opportunity. In Strasbourg, the arrival of the tram in 1994 was accompanied by the closure of the city centre to through traffic, the planting of trees and the widening of pavements. Critics at the time predicted that shops would lose customers who could no longer drive to their doors; instead, the number of people visiting the central shopping streets increased. Bordeaux went further, using a ground-level power supply on its historic routes so that no overhead wires would spoil views of its eighteenth-century facades." },
+        { "text": "The revival is not without its problems. Building a tram line typically costs between €20 million and €40 million per kilometre, and the works can disrupt businesses along the route for two years or more. Edinburgh's line, opened in 2014, ran years late and well over budget after disputes between the city council and its contractors, and was shortened from its planned length. Some transport economists argue that the same money spent on bus priority lanes would carry more passengers sooner. Supporters reply that buses in shared lanes rarely deliver the reliability that persuades drivers to leave their cars at home." },
+        { "text": "Today, more than 400 cities worldwide operate trams or light rail, and new systems continue to open each year, increasingly in Africa, the Middle East and Asia. Casablanca's line, opened in 2012, was carrying over 100,000 passengers a day within its first few years. The tram, once regarded as a relic, has become a symbol of the modern, liveable city." }
+      ],
+      "groups": [
+        {
+          "type": "tfng",
+          "instructions": "Do the following statements agree with the information given in Reading Passage 1? Choose TRUE if the statement agrees with the information, FALSE if the statement contradicts the information, or NOT GIVEN if there is no information on this.",
+          "questions": [
+            { "number": 1, "prompt": "In 1920, the United States had more tram track than any other country.", "answer": ["NOT GIVEN"], "explanation": "Paragraph 1 gives the US figure (70,000 km) but makes no comparison with other countries." },
+            { "number": 2, "prompt": "Historians agree that car manufacturers were mainly responsible for the disappearance of trams.", "answer": ["FALSE"], "explanation": "Paragraph 2: historians “now regard this explanation as too simple”." },
+            { "number": 3, "prompt": "Some tram companies had to pay for the upkeep of part of the road.", "answer": ["TRUE"], "explanation": "Paragraph 2: they paid “for the maintenance of the road between the rails”." },
+            { "number": 4, "prompt": "San Diego's first modern tram route cost less to build than a metro line.", "answer": ["TRUE"], "explanation": "Paragraph 3: built “at a fraction of the cost of a metro”." },
+            { "number": 5, "prompt": "The low-floor design introduced in Grenoble is now common in new trams.", "answer": ["TRUE"], "explanation": "Paragraph 3: the design “has since become the industry standard”." },
+            { "number": 6, "prompt": "Operating one modern tram requires more staff than operating four buses.", "answer": ["FALSE"], "explanation": "Paragraph 4: a tram carries as many as four buses “but needs only one driver”." },
+            { "number": 7, "prompt": "Shopkeepers in Strasbourg supported closing the city centre to through traffic.", "answer": ["NOT GIVEN"], "explanation": "Paragraph 5 mentions critics' predictions and the result, but not what shopkeepers themselves thought." }
+          ]
+        },
+        {
+          "type": "completion",
+          "instructions": "Complete the notes below. Choose ONE WORD AND/OR A NUMBER from the passage for each answer.",
+          "title": "Modern trams: advantages and drawbacks",
+          "questions": [
+            { "number": 8, "prompt": "Capacity: carries as many people as four buses but needs only one ___", "answer": ["driver"], "explanation": "Paragraph 4." },
+            { "number": 9, "prompt": "Environment: produces no ___ at street level", "answer": ["exhaust"], "explanation": "Paragraph 4." },
+            { "number": 10, "prompt": "Investment: developers trust the route because it is ___", "answer": ["permanent"], "explanation": "Paragraph 4: “a tram line is permanent in a way that a bus route is not”." },
+            { "number": 11, "prompt": "Land near new stops rose in value by up to ___ percent", "answer": ["15", "fifteen"], "explanation": "Paragraph 4: “between 7 and 15 percent”." },
+            { "number": 12, "prompt": "Bordeaux: ground-level power so there are no overhead ___", "answer": ["wires"], "explanation": "Paragraph 5." },
+            { "number": 13, "prompt": "Cost: between €20 million and €40 million for every ___", "answer": ["kilometre", "kilometer", "km"], "explanation": "Paragraph 6: “per kilometre”." }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Passage 2",
+      "context": "You should spend about 20 minutes on Questions 14–26, which are based on Reading Passage 2.",
+      "heading": "Restoring the Mangroves",
+      "paragraphs": [
+        { "label": "A", "text": "Mangrove forests grow along tropical and subtropical coastlines, in the narrow zone where land meets sea. The roughly 70 tree species that make up these forests share a remarkable tolerance of salt water, and many have developed aerial roots that allow them to breathe in waterlogged mud. Mangroves once covered more than 200,000 square kilometres of coastline worldwide, but between 1980 and 2005 an estimated 20 percent of that area was lost, cleared for shrimp farms, rice paddies, ports and tourist resorts." },
+        { "label": "B", "text": "Only recently has the true value of what was lost been calculated. Mangroves act as nurseries for fish: one study in the Gulf of California found that each hectare of mangrove fringe supported fisheries worth around US$37,500 a year. Their dense roots slow incoming waves, reducing the height of storm surges by as much as half over a kilometre of forest. They are also among the most effective carbon stores on Earth, locking away up to four times as much carbon per hectare as tropical rainforest, most of it in the waterlogged soil beneath the trees rather than in the trees themselves." },
+        { "label": "C", "text": "Recognising these benefits, governments and charities launched ambitious replanting programmes from the 1990s onward. The results were often disappointing. In Sri Lanka, a survey of 23 sites replanted after the 2004 Indian Ocean tsunami found that fewer than one in five showed significant survival. In the Philippines, where more than 44,000 hectares were planted over two decades, typical survival rates were between 10 and 20 percent. The problem, researchers concluded, was not a shortage of effort but a misunderstanding of where mangroves can grow." },
+        { "label": "D", "text": "Many projects planted seedlings on mudflats lower down the shore than mangroves naturally occur, largely because such land was unclaimed and therefore easy to obtain. There, seedlings were submerged for too long at each high tide and drowned, or were washed away by waves. Others chose a single fast-growing species, typically Rhizophora, regardless of local conditions, producing plantations that were vulnerable to disease and offered poor habitat for wildlife. Planting was frequently treated as an end in itself: success was measured by the number of seedlings put in the ground, not by the number still alive five years later." },
+        { "label": "E", "text": "A different approach, known as ecological mangrove restoration, was developed in the 1990s by the American ecologist Robin Lewis. Its starting point is to ask why mangroves are absent from a site in the first place. Often the answer is that the flow of tidal water has been blocked by roads, embankments or the walls of abandoned shrimp ponds. Where the natural water flow is restored — sometimes simply by digging a channel through an old pond wall — mangroves frequently return on their own, as seeds carried in on the tide take root. Planting is used only where the natural seed supply is lacking." },
+        { "label": "F", "text": "The method is not only more successful but considerably cheaper. Projects in Thailand and Indonesia that focused on restoring water flow achieved survival rates above 70 percent, at what some estimates put at a fraction of the cost of conventional planting. Equally important has been the involvement of local communities. Where coastal villages receive a share of the benefits — through sustainable fishing rights or payments for the carbon stored — restored forests are far less likely to be cleared again. As one restoration worker in Indonesia put it, “We don't plant mangroves any more. We plant the conditions for mangroves.”" }
+      ],
+      "groups": [
+        {
+          "type": "matching",
+          "instructions": "Reading Passage 2 has six paragraphs, A–F. Choose the correct heading for each paragraph from the list of headings below.",
+          "title": "List of Headings",
+          "options": [
+            { "key": "i", "text": "The economic and environmental worth of mangroves" },
+            { "key": "ii", "text": "A global ecosystem in decline" },
+            { "key": "iii", "text": "Why mangroves outperform rainforests" },
+            { "key": "iv", "text": "Mistakes in the choice of site and species" },
+            { "key": "v", "text": "Large-scale efforts with poor results" },
+            { "key": "vi", "text": "Letting nature do the work" },
+            { "key": "vii", "text": "The role of tourism in coastal change" },
+            { "key": "viii", "text": "Lower costs and local support" },
+            { "key": "ix", "text": "A new law to protect coastlines" }
+          ],
+          "questions": [
+            { "number": 14, "prompt": "Paragraph A", "answer": ["ii"], "explanation": "Describes what mangroves are and the 20% loss worldwide." },
+            { "number": 15, "prompt": "Paragraph B", "answer": ["i"], "explanation": "Fisheries value, storm protection and carbon storage." },
+            { "number": 16, "prompt": "Paragraph C", "answer": ["v"], "explanation": "Ambitious replanting programmes with low survival rates." },
+            { "number": 17, "prompt": "Paragraph D", "answer": ["iv"], "explanation": "Wrong position on the shore and single-species planting." },
+            { "number": 18, "prompt": "Paragraph E", "answer": ["vi"], "explanation": "Restore water flow and mangroves “return on their own”. Heading iii is a trap: rainforest is only mentioned in B." },
+            { "number": 19, "prompt": "Paragraph F", "answer": ["viii"], "explanation": "Cheaper method, plus the involvement of local communities." }
+          ]
+        },
+        {
+          "type": "matching",
+          "instructions": "Reading Passage 2 has six paragraphs, A–F. Which paragraph contains the following information? You may use any letter more than once.",
+          "options": [
+            { "key": "A", "text": "Paragraph A" },
+            { "key": "B", "text": "Paragraph B" },
+            { "key": "C", "text": "Paragraph C" },
+            { "key": "D", "text": "Paragraph D" },
+            { "key": "E", "text": "Paragraph E" },
+            { "key": "F", "text": "Paragraph F" }
+          ],
+          "questions": [
+            { "number": 20, "prompt": "a reason why certain land was chosen for planting", "answer": ["D"], "explanation": "“largely because such land was unclaimed and therefore easy to obtain”." },
+            { "number": 21, "prompt": "a comparison of carbon storage in two types of forest", "answer": ["B"], "explanation": "“up to four times as much carbon per hectare as tropical rainforest”." },
+            { "number": 22, "prompt": "a quotation from someone involved in restoration work", "answer": ["F"], "explanation": "The restoration worker in Indonesia." },
+            { "number": 23, "prompt": "a description of physical features that help mangroves survive", "answer": ["A"], "explanation": "Salt tolerance and aerial roots." }
+          ]
+        },
+        {
+          "type": "completion",
+          "instructions": "Complete the summary below. Choose NO MORE THAN TWO WORDS from the passage for each answer.",
+          "title": "Ecological mangrove restoration",
+          "questions": [
+            { "number": 24, "prompt": "The method starts by asking why mangroves are missing. Often roads or the walls of old ___ have blocked the tidal flow.", "answer": ["shrimp ponds"], "explanation": "Paragraph E: “the walls of abandoned shrimp ponds”." },
+            { "number": 25, "prompt": "When the flow is restored, seeds brought in by the ___ can take root without human help.", "answer": ["tide"], "explanation": "Paragraph E: “seeds carried in on the tide”." },
+            { "number": 26, "prompt": "Seedlings are only planted where there is not enough natural ___.", "answer": ["seed supply"], "explanation": "Paragraph E: “where the natural seed supply is lacking”." }
+          ]
+        }
+      ]
+    },
+    {
+      "title": "Passage 3",
+      "context": "You should spend about 20 minutes on Questions 27–40, which are based on Reading Passage 3.",
+      "heading": "The Uses of Boredom",
+      "paragraphs": [
+        { "text": "For most of the twentieth century, boredom attracted little scientific interest. It was treated as a trivial discomfort, the mental equivalent of an itch, and psychologists who studied attention preferred to investigate how people concentrate rather than why they fail to. That has changed. Over the past two decades, a small but growing body of research has begun to treat boredom as a signal worth understanding — and some researchers have gone further, arguing that it may be good for us." },
+        { "text": "Defining boredom has proved surprisingly difficult. The Canadian psychologist John Eastwood and his colleagues have proposed that it is best understood as the uncomfortable state of wanting to be engaged in satisfying activity but being unable to achieve it. On this view, boredom is not the same as having nothing to do. A person waiting at a bus stop with nothing to occupy them may feel quite content; a student sitting through a lecture they cannot follow may be intensely bored despite being fully occupied. What matters, Eastwood argues, is a mismatch between a person's mental capacity and the demands of their situation — too little challenge or, less obviously, too much." },
+        { "text": "The case for boredom's usefulness rests on its effects. In a frequently cited experiment, Sandi Mann and Rebekah Cadman at the University of Central Lancashire asked one group of volunteers to copy numbers from a telephone directory for fifteen minutes before completing a creativity task: thinking of as many uses as possible for a pair of plastic cups. A second group went straight to the creativity task. Those who had endured the tedious copying produced more ideas, and more unusual ones. Mann's interpretation is that boredom pushes the mind to wander, and that daydreaming allows connections to form that focused thought would not produce." },
+        { "text": "Not everyone is persuaded. Critics point out that the original study involved relatively small groups, and that attempts to repeat it have produced mixed results. Others suggest that what appears to be a benefit of boredom may simply be a benefit of rest: copying numbers is undemanding, and a mind given a break may perform better whatever emotional state accompanies it. The researcher Erin Westgate has argued that the important distinction is not between boredom and interest but between activity that feels meaningful and activity that does not. Boredom, in her account, is less a source of creativity than a warning light — a sign that what we are doing lacks either sufficient challenge or sufficient purpose." },
+        { "text": "If Westgate is right, then the value of boredom lies less in the feeling itself than in what we do in response to it. Here the evidence is less encouraging. In a series of experiments published in 2014, the social psychologist Timothy Wilson found that many participants left alone in an empty room for fifteen minutes chose to give themselves a mild electric shock rather than sit quietly with their thoughts — even though most had earlier said they would pay to avoid such a shock. The finding suggests that people often respond to boredom not by reflecting but by seeking any stimulation at all, even unpleasant stimulation." },
+        { "text": "This is where many researchers locate the real concern about modern life. Smartphones offer an instant escape from even a few seconds of boredom, and surveys suggest that most adults reach for their phone within moments of finding themselves unoccupied. If boredom functions as a signal to change direction, then constantly silencing it may mean we never receive the message. We fill the gap, but with activity that is rarely more meaningful than what we left behind." },
+        { "text": "It would be a mistake, however, to conclude that boredom should be encouraged for its own sake. Chronic boredom — a persistent tendency to feel bored across many situations — is associated with higher rates of depression, overeating and risky behaviour, and in workplaces with absenteeism and errors. The productive boredom described in laboratory studies is brief and situational, and it is followed by the freedom to choose what to do next. For a factory worker on a repetitive production line, or a pupil who has no choice but to sit through lessons pitched at the wrong level, boredom is not an invitation to creativity but a symptom of a poorly designed environment." },
+        { "text": "Perhaps the most defensible conclusion is a modest one. Boredom is neither a virtue nor simply a nuisance; it is information. The question is not whether we should feel bored less often, but whether we are prepared to listen to what the feeling is telling us." }
+      ],
+      "groups": [
+        {
+          "type": "mcq",
+          "instructions": "Choose the correct letter, A, B, C or D.",
+          "questions": [
+            {
+              "number": 27, "prompt": "According to the first paragraph, twentieth-century psychologists",
+              "options": [
+                { "key": "A", "text": "considered boredom too complex to study." },
+                { "key": "B", "text": "were more interested in concentration than in its failure." },
+                { "key": "C", "text": "believed boredom was a serious mental condition." },
+                { "key": "D", "text": "studied boredom mainly in children." }
+              ],
+              "answer": ["B"], "explanation": "They “preferred to investigate how people concentrate rather than why they fail to”."
+            },
+            {
+              "number": 28, "prompt": "Eastwood's definition suggests that a person may be bored when",
+              "options": [
+                { "key": "A", "text": "they have nothing at all to do." },
+                { "key": "B", "text": "they are waiting for something to happen." },
+                { "key": "C", "text": "a task is too difficult for them." },
+                { "key": "D", "text": "they are surrounded by other people." }
+              ],
+              "answer": ["C"], "explanation": "The mismatch can be “too little challenge or, less obviously, too much” — the student in a lecture they cannot follow."
+            },
+            {
+              "number": 29, "prompt": "In Mann and Cadman's experiment, the volunteers who copied numbers",
+              "options": [
+                { "key": "A", "text": "completed the second task more quickly." },
+                { "key": "B", "text": "gave fewer but better answers." },
+                { "key": "C", "text": "came up with a larger number of ideas." },
+                { "key": "D", "text": "found the creativity task more enjoyable." }
+              ],
+              "answer": ["C"], "explanation": "They “produced more ideas, and more unusual ones”."
+            },
+            {
+              "number": 30, "prompt": "Some critics of the Mann and Cadman study suggest that",
+              "options": [
+                { "key": "A", "text": "the copying task was not genuinely boring." },
+                { "key": "B", "text": "the improvement may have come from mental rest." },
+                { "key": "C", "text": "the creativity task was poorly designed." },
+                { "key": "D", "text": "the participants knew what was being tested." }
+              ],
+              "answer": ["B"], "explanation": "“What appears to be a benefit of boredom may simply be a benefit of rest”."
+            },
+            {
+              "number": 31, "prompt": "What does the writer suggest about Wilson's findings?",
+              "options": [
+                { "key": "A", "text": "They contradict the results of Mann's study." },
+                { "key": "B", "text": "They show that people value quiet reflection." },
+                { "key": "C", "text": "They indicate that people tend to escape boredom rather than learn from it." },
+                { "key": "D", "text": "They were influenced by what participants had said earlier." }
+              ],
+              "answer": ["C"], "explanation": "People respond “not by reflecting but by seeking any stimulation at all”."
+            }
+          ]
+        },
+        {
+          "type": "ynng",
+          "instructions": "Do the following statements agree with the claims of the writer in Reading Passage 3? Choose YES if the statement agrees with the claims of the writer, NO if the statement contradicts the claims of the writer, or NOT GIVEN if it is impossible to say what the writer thinks about this.",
+          "questions": [
+            { "number": 32, "prompt": "Smartphones may stop people from responding usefully to boredom.", "answer": ["YES"], "explanation": "Paragraph 6: “constantly silencing it may mean we never receive the message”." },
+            { "number": 33, "prompt": "Most adults underestimate how often they use their phones.", "answer": ["NOT GIVEN"], "explanation": "The writer reports how quickly adults reach for their phone, not whether they are aware of it." },
+            { "number": 34, "prompt": "Boredom should be deliberately encouraged because of its benefits.", "answer": ["NO"], "explanation": "Paragraph 7: “It would be a mistake … to conclude that boredom should be encouraged for its own sake”." },
+            { "number": 35, "prompt": "Chronic boredom is linked to a range of negative outcomes.", "answer": ["YES"], "explanation": "Depression, overeating, risky behaviour, absenteeism and errors." },
+            { "number": 36, "prompt": "Repetitive work can produce a kind of boredom that does not lead to creativity.", "answer": ["YES"], "explanation": "For the factory worker, boredom is “not an invitation to creativity but a symptom of a poorly designed environment”." }
+          ]
+        },
+        {
+          "type": "matching",
+          "instructions": "Look at the following statements and the list of researchers below. Match each statement with the correct researcher. You may use any letter more than once.",
+          "title": "List of Researchers",
+          "options": [
+            { "key": "A", "text": "John Eastwood" },
+            { "key": "B", "text": "Sandi Mann" },
+            { "key": "C", "text": "Erin Westgate" },
+            { "key": "D", "text": "Timothy Wilson" }
+          ],
+          "questions": [
+            { "number": 37, "prompt": "Boredom indicates that an activity lacks meaning or challenge.", "answer": ["C"], "explanation": "Westgate: boredom is “a warning light”." },
+            { "number": 38, "prompt": "People may choose physical discomfort over having nothing to do.", "answer": ["D"], "explanation": "Wilson's electric-shock experiments." },
+            { "number": 39, "prompt": "Boredom can arise from too much challenge as well as too little.", "answer": ["A"], "explanation": "Eastwood's mismatch: “too little challenge or, less obviously, too much”." },
+            { "number": 40, "prompt": "A wandering mind can form new connections between ideas.", "answer": ["B"], "explanation": "Mann: daydreaming “allows connections to form”." }
+          ]
+        }
+      ]
+    }
+  ]
+}

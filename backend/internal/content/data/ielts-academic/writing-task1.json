@@ -1,0 +1,147 @@
+[
+  {
+    "id": "t1-broadband-line",
+    "kind": "line",
+    "title": "Households with broadband access, 2004–2024",
+    "prompt": "The graph below shows the percentage of households with broadband internet access in four countries between 2004 and 2024.",
+    "unit": "%",
+    "yLabel": "% of households",
+    "categories": ["2004", "2008", "2012", "2016", "2020", "2024"],
+    "series": [
+      { "name": "Canada", "values": [35, 58, 74, 83, 90, 94] },
+      { "name": "Japan", "values": [48, 63, 72, 78, 85, 89] },
+      { "name": "Poland", "values": [8, 30, 55, 70, 82, 91] },
+      { "name": "Brazil", "values": [5, 14, 30, 48, 68, 81] }
+    ],
+    "keyFeatures": [
+      "Overview: access rose steadily in all four countries, and the gap between them narrowed considerably.",
+      "Japan led in 2004 (48%), but Canada overtook it by 2008 and stayed highest, ending at 94%.",
+      "Poland grew fastest, from 8% to 91%, overtaking Japan (89%) by 2024.",
+      "Brazil was lowest throughout but increased sixteenfold, from 5% to 81%."
+    ]
+  },
+  {
+    "id": "t1-leisure-bar",
+    "kind": "bar",
+    "title": "Weekly hours spent on leisure activities by age group, UK, 2023",
+    "prompt": "The chart below shows the average number of hours per week spent on five leisure activities by people in three age groups in the UK in 2023.",
+    "unit": "hours",
+    "yLabel": "hours per week",
+    "categories": ["TV & streaming", "Social media", "Exercise", "Reading", "Meeting friends"],
+    "series": [
+      { "name": "16–24", "values": [9, 14, 5, 2, 7] },
+      { "name": "35–49", "values": [11, 6, 3.5, 3, 4] },
+      { "name": "65+", "values": [19, 2, 3, 6, 5] }
+    ],
+    "keyFeatures": [
+      "Overview: screen-based activities dominated for every group, but the young preferred social media while the oldest group watched far more TV.",
+      "16–24s spent 14 hours on social media, seven times the figure for over-65s (2 hours).",
+      "Over-65s watched 19 hours of TV, more than double the youngest group (9).",
+      "The youngest group exercised and met friends most; reading rose with age, from 2 to 6 hours."
+    ]
+  },
+  {
+    "id": "t1-electricity-pie",
+    "kind": "pie",
+    "title": "Sources of electricity generation in one country, 2000 and 2020",
+    "prompt": "The pie charts below show the sources of electricity generated in one country in 2000 and 2020.",
+    "unit": "%",
+    "pies": [
+      {
+        "label": "2000",
+        "slices": [
+          { "name": "Coal", "value": 52 },
+          { "name": "Natural gas", "value": 24 },
+          { "name": "Nuclear", "value": 15 },
+          { "name": "Hydro", "value": 6 },
+          { "name": "Wind", "value": 1 },
+          { "name": "Solar", "value": 0 },
+          { "name": "Other", "value": 2 }
+        ]
+      },
+      {
+        "label": "2020",
+        "slices": [
+          { "name": "Coal", "value": 18 },
+          { "name": "Natural gas", "value": 30 },
+          { "name": "Nuclear", "value": 14 },
+          { "name": "Hydro", "value": 5 },
+          { "name": "Wind", "value": 22 },
+          { "name": "Solar", "value": 9 },
+          { "name": "Other", "value": 2 }
+        ]
+      }
+    ],
+    "keyFeatures": [
+      "Overview: the country moved away from coal towards gas and renewables; coal lost its position as the main source.",
+      "Coal fell from just over half (52%) to 18%.",
+      "Wind grew from 1% to 22%, and solar appeared for the first time at 9%.",
+      "Natural gas became the largest source (24% → 30%); nuclear, hydro and other changed little."
+    ]
+  },
+  {
+    "id": "t1-students-table",
+    "kind": "table",
+    "title": "International students enrolled at universities (thousands)",
+    "prompt": "The table below shows the number of international students, in thousands, enrolled at universities in five countries in 2010, 2016 and 2022.",
+    "unit": "thousands",
+    "table": {
+      "columns": ["Country", "2010", "2016", "2022"],
+      "rows": [
+        ["USA", "723", "1,044", "948"],
+        ["UK", "406", "438", "679"],
+        ["Canada", "95", "189", "405"],
+        ["Australia", "271", "327", "362"],
+        ["Germany", "181", "252", "368"]
+      ]
+    },
+    "keyFeatures": [
+      "Overview: the USA hosted by far the most students throughout, but it was the only country whose numbers fell after 2016.",
+      "US enrolment peaked at just over a million in 2016 before dropping to 948,000.",
+      "Canada saw the most dramatic growth, quadrupling from 95,000 to 405,000.",
+      "The UK rose sharply after 2016 (438,000 → 679,000); Germany doubled; Australia grew modestly."
+    ]
+  },
+  {
+    "id": "t1-glass-process",
+    "kind": "process",
+    "title": "How glass bottles are recycled",
+    "prompt": "The diagram below shows the process by which glass bottles are recycled.",
+    "steps": [
+      { "label": "Collection", "detail": "Used bottles are left at bottle banks" },
+      { "label": "Transport", "detail": "Taken by lorry to a treatment plant" },
+      { "label": "Sorting", "detail": "Separated by colour: clear, green, brown" },
+      { "label": "Washing", "detail": "Labels and contaminants removed" },
+      { "label": "Crushing", "detail": "Broken into small pieces called cullet" },
+      { "label": "Mixing", "detail": "Cullet combined with sand, soda ash and limestone" },
+      { "label": "Melting", "detail": "Heated in a furnace at 1,500°C" },
+      { "label": "Moulding", "detail": "Shaped into new bottles" },
+      { "label": "Distribution", "detail": "Filled and delivered to shops" }
+    ],
+    "keyFeatures": [
+      "Overview: a linear, nine-stage process that begins with collection and ends with new bottles returning to shops — a closed loop.",
+      "Use the passive throughout: bottles are collected, are sorted, are crushed.",
+      "Group the stages: preparation (collection → washing), reprocessing (crushing → melting), production (moulding → distribution).",
+      "Include the specific details: three colours, the term ‘cullet’, the ingredients and 1,500°C."
+    ]
+  },
+  {
+    "id": "t1-commute-bar",
+    "kind": "bar",
+    "title": "How commuters travelled to work in one city, 1995 and 2025",
+    "prompt": "The chart below shows the percentage of commuters using different modes of transport to travel to work in one European city in 1995 and 2025.",
+    "unit": "%",
+    "yLabel": "% of commuters",
+    "categories": ["Car", "Bus", "Rail", "Bicycle", "Walking"],
+    "series": [
+      { "name": "1995", "values": [58, 18, 10, 4, 10] },
+      { "name": "2025", "values": [39, 16, 21, 14, 10] }
+    ],
+    "keyFeatures": [
+      "Overview: the car remained the most common way to commute, but its share fell substantially while rail and cycling gained.",
+      "Car use dropped from 58% to 39%.",
+      "Rail doubled (10% → 21%), overtaking the bus; cycling more than tripled (4% → 14%).",
+      "Bus use fell slightly (18% → 16%) and walking was unchanged at 10%."
+    ]
+  }
+]

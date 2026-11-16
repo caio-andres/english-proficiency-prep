@@ -13,6 +13,7 @@ import (
 	"time"
 
 	"github.com/caio-andres/english-proficiency-prep/backend/internal/api"
+	"github.com/caio-andres/english-proficiency-prep/backend/internal/content"
 	"github.com/caio-andres/english-proficiency-prep/backend/internal/store"
 )
 
@@ -26,6 +27,12 @@ func main() {
 
 	log := slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo}))
 
+	bank, err := content.Load()
+	if err != nil {
+		log.Error("load content", "err", err)
+		os.Exit(1)
+	}
+
 	st, err := store.OpenSQLite(*dbPath)
 	if err != nil {
 		log.Error("open store", "err", err)
@@ -35,7 +42,7 @@ func main() {
 
 	srv := &http.Server{
 		Addr:              *addr,
-		Handler:           (&api.Server{Store: st, Log: log}).Routes(*origin),
+		Handler:           (&api.Server{Store: st, Bank: bank, Log: log}).Routes(*origin),
 		ReadHeaderTimeout: 10 * time.Second,
 		ReadTimeout:       30 * time.Second,
 		WriteTimeout:      30 * time.Second,

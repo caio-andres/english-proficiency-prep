@@ -311,3 +311,42 @@ func itoa(n int) string {
 	}
 	return string(b[i:])
 }
+
+// SpeechReport is the analysis of a spoken-answer transcript.
+type SpeechReport struct {
+	WordCount int       `json:"wordCount"`
+	Findings  []Finding `json:"findings"`
+}
+
+// AnalyseSpeech runs only the grammar rules that apply to any task —
+// the eight transfer-error families — over a transcript. Register,
+// length and structure rules are written for essays and would only add
+// noise to speech, where contractions are natural and paragraphs do not
+// exist.
+func AnalyseSpeech(text string) SpeechReport {
+	rep := SpeechReport{WordCount: WordCount(text), Findings: []Finding{}}
+	for _, r := range Rules() {
+		if len(r.Tasks) > 0 || r.Category > CatTense {
+			continue
+		}
+		for _, loc := range r.Pattern.FindAllStringSubmatchIndex(text, -1) {
+			groups := submatches(text, loc)
+			f := Finding{
+				Rule:       r.Name,
+				Category:   r.Category,
+				CategoryNm: r.Category.Name(),
+				Severity:   r.Severity,
+				Match:      strings.TrimSpace(groups[0]),
+				Message:    r.Message,
+			}
+			if r.Suggest != nil {
+				f.Suggestion = r.Suggest(groups)
+			}
+			rep.Findings = append(rep.Findings, f)
+		}
+	}
+	sort.SliceStable(rep.Findings, func(i, j int) bool {
+		return sevRank(rep.Findings[i].Severity) < sevRank(rep.Findings[j].Severity)
+	})
+	return rep
+}

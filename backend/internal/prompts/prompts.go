@@ -18,6 +18,7 @@ const (
 	Discussion      Type = "discussion"       // discuss both views, give your opinion
 	Evaluation      Type = "evaluation"       // do advantages outweigh disadvantages?
 	ProblemSolution Type = "problem-solution" // causes and solutions
+	TwoPart         Type = "two-part"         // two direct questions, answer both
 )
 
 // Structure returns what paragraphs 2 and 3 must do for this type.
@@ -31,6 +32,8 @@ func (t Type) Structure() string {
 		return "P2 = advantages, P3 = disadvantages, then a verdict on which wins."
 	case ProblemSolution:
 		return "P2 = causes, P3 = solutions. Match each solution to a named cause."
+	case TwoPart:
+		return "P2 answers the first question, P3 the second. Answer both fully — skipping one caps Task Response."
 	}
 	return ""
 }
@@ -120,6 +123,27 @@ var Essays = []Essay{
 		ID:       "t2-social-media-regulation",
 		Question: "Social media platforms should be regulated in the same way as traditional news organisations. To what extent do you agree?",
 		Type:     Opinion, Topic: "technology",
+	},
+	{
+		ID:       "t2-living-alone",
+		Question: "In many countries, more and more people are choosing to live alone. Why is this happening? Is it a positive or negative development?",
+		Type:     TwoPart, Topic: "society",
+	},
+	{
+		ID:       "t2-museum-visitors",
+		Question: "Fewer young people visit museums and art galleries than in the past. What are the reasons for this, and how could these places attract a younger audience?",
+		Type:     TwoPart, Topic: "culture",
+	},
+	{
+		ID:       "t2-fast-fashion",
+		Question: "Clothes are now cheaper than ever, and many people buy new items they rarely wear. Why do people buy so many clothes? What impact does this have on the environment?",
+		Type:     TwoPart, Topic: "environment",
+		Guidance: "Two questions, two body paragraphs. Do not drift into solutions — none were asked for.",
+	},
+	{
+		ID:       "t2-space-exploration",
+		Question: "Some people believe that money spent on space exploration would be better spent on solving problems on Earth. Discuss both views and give your own opinion.",
+		Type:     Discussion, Topic: "science",
 	},
 }
 

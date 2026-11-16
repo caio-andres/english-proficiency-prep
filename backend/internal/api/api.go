@@ -12,6 +12,8 @@ import (
 	"github.com/go-chi/chi/v5"
 	"github.com/go-chi/chi/v5/middleware"
 
+	"github.com/caio-andres/english-proficiency-prep/backend/internal/content"
+	"github.com/caio-andres/english-proficiency-prep/backend/internal/exam"
 	"github.com/caio-andres/english-proficiency-prep/backend/internal/lint"
 	"github.com/caio-andres/english-proficiency-prep/backend/internal/prompts"
 	"github.com/caio-andres/english-proficiency-prep/backend/internal/store"
@@ -20,6 +22,7 @@ import (
 // Server wires the handlers to their dependencies.
 type Server struct {
 	Store store.Store
+	Bank  *content.Bank
 	Log   *slog.Logger
 }
 
@@ -55,6 +58,8 @@ func (s *Server) Routes(allowedOrigin string) http.Handler {
 		})
 
 		r.Get("/rules", s.handleRules)
+
+		s.examRoutes(r)
 	})
 
 	return r
@@ -105,6 +110,7 @@ func (s *Server) handleAnalyse(w http.ResponseWriter, r *http.Request) {
 // ── Attempts ───────────────────────────────────────────────────────────
 
 type createAttemptRequest struct {
+	Exam      string `json:"exam"`
 	Task      string `json:"task"`
 	Prompt    string `json:"prompt"`
 	SourceURL string `json:"sourceUrl"`
@@ -128,6 +134,14 @@ func (s *Server) handleCreateAttempt(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	if req.Exam == "" {
+		req.Exam = exam.IELTSAcademicID
+	}
+	if _, ok := exam.Get(req.Exam); !ok {
+		writeErr(w, http.StatusBadRequest, "unknown exam")
+		return
+	}
+
 	report := lint.Analyse(req.Answer, task)
 	raw, err := json.Marshal(report)
 	if err != nil {
@@ -136,7 +150,7 @@ func (s *Server) handleCreateAttempt(w http.ResponseWriter, r *http.Request) {
 	}
 
 	a := &store.Attempt{
-		Task: string(task), Prompt: req.Prompt, SourceURL: req.SourceURL,
+		Exam: req.Exam, Task: string(task), Prompt: req.Prompt, SourceURL: req.SourceURL,
 		Answer: req.Answer, WordCount: report.WordCount, DurationS: req.DurationS,
 		Errors: report.Counts.Errors, Warnings: report.Counts.Warnings,
 		Report: raw, Notes: req.Notes,

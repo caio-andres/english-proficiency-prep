@@ -46,7 +46,8 @@ export type EssayType =
   | "opinion"
   | "discussion"
   | "evaluation"
-  | "problem-solution";
+  | "problem-solution"
+  | "two-part";
 
 export interface Essay {
   id: string;
@@ -71,6 +72,7 @@ export interface ChartSource {
 
 export interface Attempt {
   id: number;
+  exam: string;
   task: Task;
   prompt: string;
   sourceUrl?: string;
@@ -112,3 +114,191 @@ export const TASK_LABEL: Record<Task, string> = {
   task1: "Task 1 — chart report",
   task2: "Task 2 — essay",
 };
+
+// ── Exams ──────────────────────────────────────────────────────────────
+
+export type ModuleId = "listening" | "reading" | "writing" | "speaking";
+
+export interface ExamPart {
+  name: string;
+  detail: string;
+}
+
+export interface ExamModule {
+  id: ModuleId;
+  name: string;
+  minutes: number;
+  questions?: number;
+  summary: string;
+  parts: ExamPart[];
+}
+
+export interface Exam {
+  id: string;
+  name: string;
+  scale: string;
+  maxScore: number;
+  modules: ExamModule[];
+}
+
+export interface ModuleSummary {
+  module: ModuleId;
+  sessions: number;
+  latestBand?: number;
+  bestBand?: number;
+  lastAt?: string;
+}
+
+export interface Overview {
+  exam: Exam;
+  modules: ModuleSummary[];
+  overall?: number;
+}
+
+// ── Listening and Reading tests ────────────────────────────────────────
+
+export type GroupType = "mcq" | "tfng" | "ynng" | "matching" | "completion";
+
+export interface Option {
+  key: string;
+  text: string;
+}
+
+export interface Question {
+  number: number;
+  prompt: string;
+  options?: Option[];
+}
+
+export interface QuestionGroup {
+  type: GroupType;
+  instructions: string;
+  title?: string;
+  options?: Option[];
+  questions: Question[];
+}
+
+export interface Speaker {
+  name: string;
+  gender: "female" | "male";
+}
+
+export interface ScriptLine {
+  speaker: string;
+  text: string;
+  pause?: number;
+}
+
+export interface Section {
+  title: string;
+  context?: string;
+  heading?: string;
+  paragraphs?: { label?: string; text: string }[];
+  speakers?: Speaker[];
+  script?: ScriptLine[];
+  groups: QuestionGroup[];
+}
+
+export interface Test {
+  id: string;
+  exam: string;
+  module: ModuleId;
+  title: string;
+  minutes: number;
+  sections: Section[];
+}
+
+export interface TestSummary {
+  id: string;
+  exam: string;
+  module: ModuleId;
+  title: string;
+  minutes: number;
+  questions: number;
+  sections: string[];
+}
+
+export interface GradeItem {
+  number: number;
+  given: string;
+  correct: boolean;
+  answer: string[];
+  explanation?: string;
+}
+
+export interface Grade {
+  score: number;
+  max: number;
+  items: GradeItem[];
+}
+
+export interface SubmitResult {
+  id: number;
+  band: number;
+  grade: Grade;
+}
+
+export interface Result {
+  id: number;
+  exam: string;
+  module: ModuleId;
+  refId?: string;
+  title: string;
+  score?: number;
+  maxScore?: number;
+  band?: number;
+  durationSeconds: number;
+  createdAt: string;
+}
+
+// ── Speaking ───────────────────────────────────────────────────────────
+
+export interface SpeakingTopic {
+  topic: string;
+  opening?: boolean;
+  questions: string[];
+}
+
+export interface CueCard {
+  id: string;
+  task: string;
+  bullets: string[];
+  explain: string;
+  theme: string;
+  part3: string[];
+}
+
+export interface SpeakingMock {
+  part1: SpeakingTopic[];
+  part2: CueCard;
+  part3: string[];
+}
+
+export interface SpeakingCriteria {
+  fluency: number;
+  lexical: number;
+  grammar: number;
+  pronunciation: number;
+}
+
+export interface SpeechReport {
+  wordCount: number;
+  findings: Finding[];
+}
+
+// ── Writing Task 1 visuals ─────────────────────────────────────────────
+
+export interface Visual {
+  id: string;
+  kind: "line" | "bar" | "pie" | "table" | "process";
+  title: string;
+  prompt: string;
+  unit?: string;
+  yLabel?: string;
+  categories?: string[];
+  series?: { name: string; values: number[] }[];
+  pies?: { label: string; slices: { name: string; value: number }[] }[];
+  table?: { columns: string[]; rows: string[][] };
+  steps?: { label: string; detail?: string }[];
+  keyFeatures: string[];
+}
