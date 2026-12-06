@@ -15,6 +15,7 @@ import {
 } from "@/lib/speech";
 import type { SpeakingMock, SpeechReport } from "@/lib/types";
 import { CriteriaRater, criteriaBand } from "@/components/CriteriaRater";
+import { AssessmentPanel } from "@/components/AssessmentPanel";
 import { FindingsPanel } from "@/components/FindingsPanel";
 import { formatClock } from "@/components/test/TestRunner";
 import {
@@ -509,7 +510,9 @@ function Review({
 }) {
   const [scores, setScores] = useState<Record<string, number>>({});
   const [report, setReport] = useState<SpeechReport | null>(null);
+  /** Id of the saved result, once saved. */
   const [saved, setSaved] = useState<number | null>(null);
+  const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const allText = answers.map((a) => a.transcript).filter(Boolean).join(". ");
@@ -524,17 +527,21 @@ function Review({
     api.analyseSpeech(allText).then(setReport).catch(() => {});
   }, [allText]);
 
+  // Self-rating is optional: the examiner marks the transcript. Unrated
+  // criteria go as 0, which the API reads as "not self-assessed".
   const save = async () => {
+    setSaving(true);
+    setError(null);
     try {
       const r = await api.saveSpeaking({
         cardId: mock.part2.id,
         title: `Mock interview — ${mock.part2.theme}`,
         durationSeconds: totalSeconds,
         criteria: {
-          fluency: scores.fluency,
-          lexical: scores.lexical,
-          grammar: scores.grammar,
-          pronunciation: scores.pronunciation,
+          fluency: scores.fluency ?? 0,
+          lexical: scores.lexical ?? 0,
+          grammar: scores.grammar ?? 0,
+          pronunciation: scores.pronunciation ?? 0,
         },
         answers: answers.map(({ part, question, transcript, seconds }) => ({
           part,
@@ -544,9 +551,11 @@ function Review({
         })),
         notes: "",
       });
-      setSaved(r.band);
+      setSaved(r.id);
     } catch {
       setError("Could not save the result.");
+    } finally {
+      setSaving(false);
     }
   };
 
@@ -554,11 +563,12 @@ function Review({
     <div>
       <PageHeader
         eyebrow="Speaking · review"
-        title="Listen back, then mark yourself"
+        title="Listen back, then get your band"
         actions={<Button onClick={onRestart}>New interview</Button>}
       >
-        Play each answer and judge it against the four criteria. Examiners mark
-        what they hear, so listen before you read the transcript.
+        Save the interview and the examiner marks your transcript on the four
+        criteria. It cannot hear you, so rate Pronunciation yourself — the
+        other self-ratings are optional, for comparison.
       </PageHeader>
 
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
@@ -601,12 +611,16 @@ function Review({
         </div>
 
         <div className="space-y-6">
+          {saved !== null && (
+            <AssessmentPanel key={saved} subject="result" id={saved} />
+          )}
+
           <Card className="p-5">
             <div className="mb-4 flex items-baseline justify-between">
               <SectionLabel>Self-assessment</SectionLabel>
               {saved !== null && (
                 <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
-                  Band {formatBand(saved)} saved
+                  Saved{band !== undefined && ` · your band ${formatBand(band)}`}
                 </span>
               )}
             </div>
@@ -623,10 +637,10 @@ function Review({
             <div className="mt-4 flex justify-end">
               <Button
                 variant="primary"
-                disabled={band === undefined || saved !== null}
+                disabled={saving || saved !== null || answers.length === 0}
                 onClick={() => void save()}
               >
-                Save band {formatBand(band)}
+                {saved !== null ? "Saved" : saving ? "Saving…" : "Save & mark"}
               </Button>
             </div>
           </Card>

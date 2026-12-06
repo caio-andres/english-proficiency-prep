@@ -184,3 +184,25 @@ func RoundBand(x float64) float64 {
 		return whole + 1
 	}
 }
+
+// CriteriaBand turns the four criterion bands of a Writing task or a
+// Speaking test into one band: the mean, rounded down to the half band.
+// Examiners give whole bands per criterion and the result is never
+// rounded in the candidate's favour, so a 6/6/7/7 is a 6.5 and a
+// 6/7/7/7 is still a 6.5.
+func CriteriaBand(bands ...float64) float64 {
+	if len(bands) == 0 {
+		return 0
+	}
+	var sum float64
+	for _, b := range bands {
+		sum += b
+	}
+	return math.Floor(sum/float64(len(bands))*2) / 2
+}
+
+// WritingBand combines the two task bands: Task 2 counts twice as much
+// as Task 1, and the result is rounded like any overall score.
+func WritingBand(task1, task2 float64) float64 {
+	return RoundBand((task1 + 2*task2) / 3)
+}

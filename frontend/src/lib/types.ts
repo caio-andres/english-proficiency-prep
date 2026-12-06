@@ -86,6 +86,58 @@ export interface Attempt {
   teacherBand?: number;
   notes?: string;
   createdAt: string;
+  /** Bank prompt answered: a Task 1 visual or Task 2 question id. */
+  refId?: string;
+  autoBand?: number;
+  assessStatus?: AssessStatus;
+  assessment?: AssessmentRecord;
+}
+
+// ── Automatic assessment ───────────────────────────────────────────────
+
+export type AssessStatus = "" | "pending" | "done" | "failed";
+
+export interface AssessedCriterion {
+  id: string;
+  name: string;
+  band: number;
+  comment: string;
+}
+
+export interface Correction {
+  original: string;
+  corrected: string;
+  explanation: string;
+}
+
+/** What the examiner (Claude CLI) or the offline heuristic returns. */
+export interface Assessment {
+  engine: "claude" | "heuristic";
+  model?: string;
+  band: number;
+  criteria: AssessedCriterion[];
+  summary: string;
+  strengths?: string[];
+  improvements?: string[];
+  corrections?: Correction[];
+  notes?: string[];
+}
+
+/** The stored row: status plus the assessment once done. */
+export interface AssessmentRecord {
+  subject: "attempt" | "result";
+  subjectId: number;
+  status: Exclude<AssessStatus, "">;
+  engine?: string;
+  band?: number;
+  report?: Assessment;
+  error?: string;
+  updatedAt: string;
+}
+
+export interface GraderInfo {
+  engine: "claude" | "heuristic";
+  model?: string;
 }
 
 export interface CategoryCount {
@@ -224,12 +276,27 @@ export interface GradeItem {
   correct: boolean;
   answer: string[];
   explanation?: string;
+  /** 1-based section (Part / Passage) the question belongs to. */
+  section?: number;
+  type?: GroupType;
+  prompt?: string;
+  options?: Option[];
+}
+
+/** Score on one slice of a paper: a section or a question type. */
+export interface PartScore {
+  key: string;
+  label: string;
+  score: number;
+  max: number;
 }
 
 export interface Grade {
   score: number;
   max: number;
   items: GradeItem[];
+  sections?: PartScore[];
+  types?: PartScore[];
 }
 
 export interface SubmitResult {
@@ -249,6 +316,20 @@ export interface Result {
   band?: number;
   durationSeconds: number;
   createdAt: string;
+  /** Listening/Reading: a Grade. Speaking: the saved interview. */
+  detail?: Grade | SpeakingDetail;
+  autoBand?: number;
+  assessStatus?: AssessStatus;
+  assessment?: AssessmentRecord;
+}
+
+export interface SpeakingDetail {
+  cardId: string;
+  title: string;
+  durationSeconds: number;
+  criteria: SpeakingCriteria;
+  answers: { part: number; question: string; transcript: string; seconds: number }[];
+  notes: string;
 }
 
 // ── Speaking ───────────────────────────────────────────────────────────

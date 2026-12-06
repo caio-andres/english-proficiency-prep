@@ -11,6 +11,7 @@ import (
 
 	"github.com/go-chi/chi/v5"
 
+	"github.com/caio-andres/english-proficiency-prep/backend/internal/content"
 	"github.com/caio-andres/english-proficiency-prep/backend/internal/exam"
 	"github.com/caio-andres/english-proficiency-prep/backend/internal/lint"
 	"github.com/caio-andres/english-proficiency-prep/backend/internal/store"
@@ -40,6 +41,7 @@ func (s *Server) examRoutes(r chi.Router) {
 	r.Get("/tests/{id}", s.handleGetTest)
 	r.Post("/tests/{id}/submit", s.handleSubmitTest)
 	r.Get("/results/{id}", s.handleGetResult)
+	r.Post("/results/{id}/assess", s.handleAssessResult)
 	r.Post("/analyse-speech", s.handleAnalyseSpeech)
 }
 
@@ -184,15 +186,25 @@ func (s *Server) handleSpeakingResult(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	c := req.Criteria
+	rated := 0
 	for _, b := range []float64{c.Fluency, c.Lexical, c.Grammar, c.Pronunciation} {
 		if b < 0 || b > 9 {
 			writeErr(w, http.StatusBadRequest, "each criterion must be between 0 and 9")
 			return
 		}
+		if b > 0 {
+			rated++
+		}
 	}
+	// Self-assessment is optional now the examiner marks the interview:
+	// the stored band is the candidate's own only when all four are rated.
 	// The four criteria carry equal weight; the mean is rounded like the
 	// overall score.
-	band := exam.Overall(c.Fluency, c.Lexical, c.Grammar, c.Pronunciation)
+	var band *float64
+	if rated == 4 {
+		b := exam.Overall(c.Fluency, c.Lexical, c.Grammar, c.Pronunciation)
+		band = &b
+	}
 
 	detail, err := json.Marshal(req)
 	if err != nil {
@@ -202,13 +214,16 @@ func (s *Server) handleSpeakingResult(w http.ResponseWriter, r *http.Request) {
 	e := examFrom(r)
 	id, err := s.Store.CreateResult(r.Context(), &store.Result{
 		Exam: e.ID, Module: string(exam.Speaking), RefID: req.CardID,
-		Title: req.Title, Band: &band, DurationS: req.DurationS, Detail: detail,
+		Title: req.Title, Band: band, DurationS: req.DurationS, Detail: detail,
 	})
 	if err != nil {
 		s.fail(w, "save speaking", err)
 		return
 	}
-	writeJSON(w, http.StatusCreated, map[string]any{"id": id, "band": band})
+	s.queueResult(id)
+	writeJSON(w, http.StatusCreated, map[string]any{
+		"id": id, "band": band, "assessStatus": store.AssessPending,
+	})
 }
 
 type analyseSpeechRequest struct {
@@ -276,7 +291,33 @@ func (s *Server) handleGetResult(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, "get result", err)
 		return
 	}
+	switch exam.ModuleID(res.Module) {
+	case exam.Speaking:
+		res.Assessment = s.attachAssessment(r.Context(), store.SubjectResult, res.ID)
+	case exam.Listening, exam.Reading:
+		res.Detail = s.enrichGrade(res)
+	}
 	writeJSON(w, http.StatusOK, res)
+}
+
+// enrichGrade adds the question text and the section and question-type
+// breakdown to a saved paper, so results saved before the breakdown
+// existed can be reviewed the same way.
+func (s *Server) enrichGrade(res *store.Result) json.RawMessage {
+	t, ok := s.Bank.Test(res.RefID)
+	if !ok || len(res.Detail) == 0 {
+		return res.Detail
+	}
+	var g content.Grade
+	if err := json.Unmarshal(res.Detail, &g); err != nil {
+		return res.Detail
+	}
+	t.Enrich(&g)
+	raw, err := json.Marshal(g)
+	if err != nil {
+		return res.Detail
+	}
+	return raw
 }
 
 func contextWith(r *http.Request, e exam.Exam) context.Context {

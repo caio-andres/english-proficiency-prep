@@ -14,6 +14,7 @@ import (
 
 	"github.com/caio-andres/english-proficiency-prep/backend/internal/content"
 	"github.com/caio-andres/english-proficiency-prep/backend/internal/exam"
+	"github.com/caio-andres/english-proficiency-prep/backend/internal/grading"
 	"github.com/caio-andres/english-proficiency-prep/backend/internal/lint"
 	"github.com/caio-andres/english-proficiency-prep/backend/internal/prompts"
 	"github.com/caio-andres/english-proficiency-prep/backend/internal/store"
@@ -21,9 +22,10 @@ import (
 
 // Server wires the handlers to their dependencies.
 type Server struct {
-	Store store.Store
-	Bank  *content.Bank
-	Log   *slog.Logger
+	Store  store.Store
+	Bank   *content.Bank
+	Grader grading.Grader
+	Log    *slog.Logger
 }
 
 // Routes returns the router for the whole API.
@@ -46,7 +48,10 @@ func (s *Server) Routes(allowedOrigin string) http.Handler {
 			r.Get("/", s.handleListAttempts)
 			r.Get("/{id}", s.handleGetAttempt)
 			r.Patch("/{id}/bands", s.handleSetBands)
+			r.Post("/{id}/assess", s.handleAssessAttempt)
 		})
+
+		r.Get("/grader", s.handleGrader)
 
 		r.Get("/stats", s.handleStats)
 
@@ -114,6 +119,7 @@ type createAttemptRequest struct {
 	Task      string `json:"task"`
 	Prompt    string `json:"prompt"`
 	SourceURL string `json:"sourceUrl"`
+	RefID     string `json:"refId"`
 	Answer    string `json:"answer"`
 	DurationS int    `json:"durationSeconds"`
 	Notes     string `json:"notes"`
@@ -153,15 +159,18 @@ func (s *Server) handleCreateAttempt(w http.ResponseWriter, r *http.Request) {
 		Exam: req.Exam, Task: string(task), Prompt: req.Prompt, SourceURL: req.SourceURL,
 		Answer: req.Answer, WordCount: report.WordCount, DurationS: req.DurationS,
 		Errors: report.Counts.Errors, Warnings: report.Counts.Warnings,
-		Report: raw, Notes: req.Notes,
+		Report: raw, Notes: req.Notes, RefID: req.RefID,
 	}
 	id, err := s.Store.Create(r.Context(), a)
 	if err != nil {
 		s.fail(w, "create attempt", err)
 		return
 	}
+	s.queueAttempt(id)
 
-	writeJSON(w, http.StatusCreated, map[string]any{"id": id, "report": report})
+	writeJSON(w, http.StatusCreated, map[string]any{
+		"id": id, "report": report, "assessStatus": store.AssessPending,
+	})
 }
 
 func (s *Server) handleListAttempts(w http.ResponseWriter, r *http.Request) {
@@ -197,6 +206,7 @@ func (s *Server) handleGetAttempt(w http.ResponseWriter, r *http.Request) {
 		s.fail(w, "get attempt", err)
 		return
 	}
+	a.Assessment = s.attachAssessment(r.Context(), store.SubjectAttempt, a.ID)
 	writeJSON(w, http.StatusOK, a)
 }
 

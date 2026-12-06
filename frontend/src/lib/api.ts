@@ -3,6 +3,7 @@ import type {
   ChartSource,
   Essay,
   EssayType,
+  GraderInfo,
   ModuleId,
   Overview,
   RandomEssay,
@@ -86,6 +87,12 @@ export const api = {
       post({ answers, durationSeconds }),
     ),
 
+  result: (id: number) => request<Result>(`/api/results/${id}`),
+
+  /** Mark a saved Speaking interview again (Listening/Reading use the key). */
+  assessResult: (id: number) =>
+    request<{ id: number }>(`/api/results/${id}/assess`, post({})),
+
   results: (module?: ModuleId, exam = EXAM, limit = 100) => {
     const q = new URLSearchParams({ limit: String(limit) });
     if (module) q.set("module", module);
@@ -112,7 +119,7 @@ export const api = {
     },
     exam = EXAM,
   ) =>
-    request<{ id: number; band: number }>(
+    request<{ id: number; band?: number }>(
       `/api/exams/${exam}/speaking/results`,
       post(body),
     ),
@@ -128,6 +135,7 @@ export const api = {
   submit: (body: {
     task: Task;
     prompt: string;
+    refId?: string;
     sourceUrl?: string;
     answer: string;
     durationSeconds: number;
@@ -135,7 +143,7 @@ export const api = {
   }) =>
     request<{ id: number; report: Report }>(
       "/api/attempts/",
-      post({ exam: EXAM, sourceUrl: "", notes: "", ...body }),
+      post({ exam: EXAM, sourceUrl: "", refId: "", notes: "", ...body }),
     ),
 
   attempts: (task?: Task, limit = 50) => {
@@ -145,6 +153,13 @@ export const api = {
   },
 
   attempt: (id: number) => request<Attempt>(`/api/attempts/${id}`),
+
+  /** Mark a saved Writing attempt again. */
+  assessAttempt: (id: number) =>
+    request<{ id: number }>(`/api/attempts/${id}/assess`, post({})),
+
+  /** Which engine marks Writing and Speaking. */
+  grader: () => request<GraderInfo>("/api/grader"),
 
   setBands: (
     id: number,
@@ -169,6 +184,8 @@ export const api = {
     request<RandomEssay>(
       `/api/prompts/essays/random${type ? `?type=${type}` : ""}`,
     ),
+
+  visuals: (exam = EXAM) => request<Visual[]>(`/api/exams/${exam}/visuals`),
 
   randomVisual: (not?: string, exam = EXAM) =>
     request<Visual>(

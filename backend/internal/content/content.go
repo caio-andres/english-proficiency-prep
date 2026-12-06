@@ -527,3 +527,13 @@ func (v Visual) validate() error {
 func (b *Bank) Visuals(examID string) []Visual {
 	return b.visuals[examID]
 }
+
+// Visual looks one Task 1 visual up by id.
+func (b *Bank) Visual(examID, id string) (Visual, bool) {
+	for _, v := range b.visuals[examID] {
+		if v.ID == id {
+			return v, true
+		}
+	}
+	return Visual{}, false
+}

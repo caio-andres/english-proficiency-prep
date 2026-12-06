@@ -45,3 +45,29 @@ func TestOverallRounding(t *testing.T) {
 		}
 	}
 }
+
+func TestCriteriaBandRoundsDown(t *testing.T) {
+	cases := []struct {
+		in   []float64
+		want float64
+	}{
+		{[]float64{6, 6, 7, 7}, 6.5},
+		{[]float64{6, 7, 7, 7}, 6.5}, // 6.75 never rounds up
+		{[]float64{6, 6, 6, 7}, 6},   // 6.25 never rounds up
+		{[]float64{7, 7, 7, 7}, 7},
+	}
+	for _, c := range cases {
+		if got := CriteriaBand(c.in...); got != c.want {
+			t.Errorf("CriteriaBand(%v) = %v, want %v", c.in, got, c.want)
+		}
+	}
+}
+
+func TestWritingBandWeighsTask2Double(t *testing.T) {
+	if got := WritingBand(5, 7); got != 6.5 { // 19/3 = 6.33
+		t.Errorf("WritingBand(5, 7) = %v, want 6.5", got)
+	}
+	if got := WritingBand(7, 6); got != 6.5 { // 19/3
+		t.Errorf("WritingBand(7, 6) = %v, want 6.5", got)
+	}
+}

@@ -13,6 +13,7 @@ import {
   MODULE_META,
   SectionLabel,
 } from "@/components/ui";
+import { Breakdown } from "./Breakdown";
 import { QuestionGroupView } from "./QuestionGroup";
 
 export function formatClock(total: number) {
@@ -377,8 +378,16 @@ function ResultSummary({
           );
         })}
       </div>
+      {result.grade.types && result.grade.types.length > 1 && (
+        <Breakdown
+          title="By question type — where the marks go"
+          parts={result.grade.types}
+          className="border-t border-line px-6 py-4"
+        />
+      )}
       <p className="border-t border-line bg-surface-2/50 px-6 py-3 text-xs text-muted">
-        Band from the published IELTS conversion table. Wrong answers are
+        Saved to Progress, where you can review it later. Band from the
+        published IELTS conversion table. Wrong answers are
         highlighted below with the correct answer and where it comes from.
       </p>
     </Card>

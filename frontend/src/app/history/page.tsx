@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { api, OFFLINE_MESSAGE } from "@/lib/api";
 import type { Attempt, ModuleId, Result, Stats } from "@/lib/types";
@@ -24,6 +25,8 @@ interface Row {
   detail: string;
   band?: number;
   seconds: number;
+  href: string;
+  marking: boolean;
 }
 
 const MODULES: ModuleId[] = ["listening", "reading", "writing", "speaking"];
@@ -37,9 +40,15 @@ function toRows(results: Result[], attempts: Attempt[]): Row[] {
     detail:
       r.score !== undefined && r.maxScore !== undefined
         ? `${r.score}/${r.maxScore} correct`
-        : "self-assessed",
-    band: r.band,
+        : r.autoBand !== undefined
+          ? "examiner-marked"
+          : r.band !== undefined
+            ? "self-assessed"
+            : "not marked",
+    band: r.autoBand ?? r.band,
     seconds: r.durationSeconds,
+    href: `/history/result/${r.id}`,
+    marking: r.assessStatus === "pending",
   }));
   for (const a of attempts) {
     rows.push({
@@ -48,8 +57,10 @@ function toRows(results: Result[], attempts: Attempt[]): Row[] {
       date: new Date(a.createdAt),
       title: `${a.task === "task1" ? "Task 1" : "Task 2"} — ${a.prompt || "untitled"}`,
       detail: `${a.wordCount} words · ${a.errors} error${a.errors === 1 ? "" : "s"}`,
-      band: a.teacherBand ?? a.selfBand,
+      band: a.teacherBand ?? a.autoBand ?? a.selfBand,
       seconds: a.durationSeconds,
+      href: `/history/attempt/${a.id}`,
+      marking: a.assessStatus === "pending",
     });
   }
   return rows.sort((x, y) => y.date.getTime() - x.date.getTime());
@@ -81,8 +92,9 @@ export default function ProgressPage() {
   return (
     <div>
       <PageHeader title="Progress">
-        Every session across the four papers. The trend matters more than any
-        single score — look for the paper that is not moving.
+        Every session across the four papers, saved with its answers — open one
+        to review it. The trend matters more than any single score: look for
+        the paper that is not moving.
       </PageHeader>
 
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
@@ -175,7 +187,11 @@ export default function ProgressPage() {
             {visible.map((r) => {
               const meta = MODULE_META[r.module];
               return (
-                <div key={r.key} className="flex items-center gap-4 px-5 py-3.5">
+                <Link
+                  key={r.key}
+                  href={r.href}
+                  className="flex items-center gap-4 px-5 py-3.5 transition-colors first:rounded-t-2xl last:rounded-b-2xl hover:bg-surface-2/60"
+                >
                   <span
                     className={cx(
                       "grid size-8 shrink-0 place-items-center rounded-lg",
@@ -196,10 +212,14 @@ export default function ProgressPage() {
                       {r.seconds > 0 && ` · ${Math.round(r.seconds / 60)} min`}
                     </p>
                   </div>
-                  <span className="w-12 text-right text-lg font-semibold tabular-nums">
-                    {formatBand(r.band)}
-                  </span>
-                </div>
+                  {r.marking ? (
+                    <span className="text-xs text-muted">marking…</span>
+                  ) : (
+                    <span className="w-12 text-right text-lg font-semibold tabular-nums">
+                      {formatBand(r.band)}
+                    </span>
+                  )}
+                </Link>
               );
             })}
           </Card>

@@ -10,6 +10,7 @@ import {
   type Task,
   type Visual,
 } from "@/lib/types";
+import { AssessmentPanel } from "./AssessmentPanel";
 import { ChecklistPanel } from "./ChecklistPanel";
 import { CriteriaRater, criteriaBand } from "./CriteriaRater";
 import { FindingsPanel } from "./FindingsPanel";
@@ -151,6 +152,13 @@ export function WritingPad() {
       const res = await api.submit({
         task,
         prompt: promptText,
+        // Lets the examiner see the chart data or the question type.
+        refId:
+          custom !== null
+            ? ""
+            : task === "task1"
+              ? (visual?.id ?? "")
+              : (essay?.essay.id ?? ""),
         answer,
         durationSeconds:
           startedAt.current !== null
@@ -406,9 +414,13 @@ export function WritingPad() {
           </Card>
 
           {savedId !== null && (
+            <AssessmentPanel key={savedId} subject="attempt" id={savedId} />
+          )}
+
+          {savedId !== null && (
             <Card className="p-5">
               <div className="mb-4 flex items-baseline justify-between">
-                <SectionLabel>Mark it against the band descriptors</SectionLabel>
+                <SectionLabel>Your own marking (optional — compare with the examiner)</SectionLabel>
                 {bandSaved && (
                   <span className="text-xs font-medium text-emerald-600 dark:text-emerald-400">
                     Band {formatBand(selfBand)} saved

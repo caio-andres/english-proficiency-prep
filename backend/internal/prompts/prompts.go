@@ -214,3 +214,13 @@ func RandomEssay(t Type) Essay {
 
 // RandomChart returns a random Task 1 chart source.
 func RandomChart() ChartSource { return Charts[rand.Intn(len(Charts))] }
+
+// EssayByID looks a Task 2 question up by id.
+func EssayByID(id string) (Essay, bool) {
+	for _, e := range Essays {
+		if e.ID == id {
+			return e, true
+		}
+	}
+	return Essay{}, false
+}

@@ -36,6 +36,16 @@ type Attempt struct {
 	TeacherBnd *float64        `json:"teacherBand,omitempty"`
 	Notes      string          `json:"notes,omitempty"`
 	CreatedAt  time.Time       `json:"createdAt"`
+
+	// RefID is the bank prompt answered (a Task 1 visual or a Task 2
+	// question id), empty for a pasted prompt. The examiner needs it to
+	// see the chart data a Task 1 report describes.
+	RefID string `json:"refId,omitempty"`
+	// AutoBand and AssessStatus come from the automatic assessment;
+	// Assessment carries it in full on single-attempt reads.
+	AutoBand     *float64    `json:"autoBand,omitempty"`
+	AssessStatus string      `json:"assessStatus,omitempty"`
+	Assessment   *Assessment `json:"assessment,omitempty"`
 }
 
 // CategoryCount is how many findings of one category appeared, used for
@@ -58,6 +68,10 @@ type Store interface {
 	GetResult(ctx context.Context, id int64) (*Result, error)
 	ListResults(ctx context.Context, exam, module string, limit int) ([]Result, error)
 	Overview(ctx context.Context, exam string) ([]ModuleSummary, error)
+
+	SaveAssessment(ctx context.Context, a *Assessment) error
+	GetAssessment(ctx context.Context, subject Subject, id int64) (*Assessment, error)
+	PendingAssessments(ctx context.Context) ([]Assessment, error)
 
 	Close() error
 }
@@ -127,6 +141,7 @@ CREATE INDEX IF NOT EXISTS idx_results_module ON results(exam, module, created_a
 // column existed. Each is applied only when the column is missing.
 var migrations = []struct{ table, column, ddl string }{
 	{"attempts", "exam", `ALTER TABLE attempts ADD COLUMN exam TEXT NOT NULL DEFAULT 'ielts-academic'`},
+	{"attempts", "ref_id", `ALTER TABLE attempts ADD COLUMN ref_id TEXT NOT NULL DEFAULT ''`},
 }
 
 type sqliteStore struct{ db *sql.DB }
@@ -138,7 +153,7 @@ func OpenSQLite(path string) (Store, error) {
 		return nil, fmt.Errorf("open sqlite: %w", err)
 	}
 	db.SetMaxOpenConns(1) // SQLite writes serialise anyway
-	if _, err := db.Exec(schema); err != nil {
+	if _, err := db.Exec(schema + assessmentSchema); err != nil {
 		db.Close()
 		return nil, fmt.Errorf("migrate: %w", err)
 	}
@@ -193,10 +208,10 @@ func (s *sqliteStore) Create(ctx context.Context, a *Attempt) (int64, error) {
 
 	res, err := tx.ExecContext(ctx, `
 		INSERT INTO attempts (exam, task, prompt, source_url, answer, word_count,
-		                      duration_s, errors, warnings, report, notes)
-		VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
+		                      duration_s, errors, warnings, report, notes, ref_id)
+		VALUES (?,?,?,?,?,?,?,?,?,?,?,?)`,
 		a.Exam, a.Task, a.Prompt, a.SourceURL, a.Answer, a.WordCount,
-		a.DurationS, a.Errors, a.Warnings, string(a.Report), a.Notes)
+		a.DurationS, a.Errors, a.Warnings, string(a.Report), a.Notes, a.RefID)
 	if err != nil {
 		return 0, fmt.Errorf("insert attempt: %w", err)
 	}
@@ -227,15 +242,21 @@ func (s *sqliteStore) Create(ctx context.Context, a *Attempt) (int64, error) {
 	return id, tx.Commit()
 }
 
-const selectCols = `id, exam, task, prompt, source_url, answer, word_count,
-	duration_s, errors, warnings, report, self_band, teacher_band, notes, created_at`
+// selectCols reads an attempt joined to its assessment (alias s).
+const selectCols = `t.id, t.exam, t.task, t.prompt, t.source_url, t.answer, t.word_count,
+	t.duration_s, t.errors, t.warnings, t.report, t.self_band, t.teacher_band, t.notes,
+	t.created_at, t.ref_id, s.band, COALESCE(s.status, '')`
+
+const attemptsFrom = ` FROM attempts t
+	LEFT JOIN assessments s ON s.subject = 'attempt' AND s.subject_id = t.id`
 
 func scanAttempt(sc interface{ Scan(...any) error }) (*Attempt, error) {
 	var a Attempt
 	var report string
 	if err := sc.Scan(&a.ID, &a.Exam, &a.Task, &a.Prompt, &a.SourceURL, &a.Answer,
 		&a.WordCount, &a.DurationS, &a.Errors, &a.Warnings, &report,
-		&a.SelfBand, &a.TeacherBnd, &a.Notes, &a.CreatedAt); err != nil {
+		&a.SelfBand, &a.TeacherBnd, &a.Notes, &a.CreatedAt,
+		&a.RefID, &a.AutoBand, &a.AssessStatus); err != nil {
 		return nil, err
 	}
 	if report != "" {
@@ -245,7 +266,7 @@ func scanAttempt(sc interface{ Scan(...any) error }) (*Attempt, error) {
 }
 
 func (s *sqliteStore) Get(ctx context.Context, id int64) (*Attempt, error) {
-	row := s.db.QueryRowContext(ctx, `SELECT `+selectCols+` FROM attempts WHERE id = ?`, id)
+	row := s.db.QueryRowContext(ctx, `SELECT `+selectCols+attemptsFrom+` WHERE t.id = ?`, id)
 	a, err := scanAttempt(row)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
@@ -257,13 +278,13 @@ func (s *sqliteStore) List(ctx context.Context, task string, limit int) ([]Attem
 	if limit <= 0 || limit > 200 {
 		limit = 50
 	}
-	q := `SELECT ` + selectCols + ` FROM attempts`
+	q := `SELECT ` + selectCols + attemptsFrom
 	args := []any{}
 	if task != "" {
-		q += ` WHERE task = ?`
+		q += ` WHERE t.task = ?`
 		args = append(args, task)
 	}
-	q += ` ORDER BY created_at DESC, id DESC LIMIT ?`
+	q += ` ORDER BY t.created_at DESC, t.id DESC LIMIT ?`
 	args = append(args, limit)
 
 	rows, err := s.db.QueryContext(ctx, q, args...)

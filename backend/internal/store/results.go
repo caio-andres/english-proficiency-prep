@@ -7,6 +7,8 @@ import (
 	"errors"
 	"fmt"
 	"time"
+
+	"github.com/caio-andres/english-proficiency-prep/backend/internal/exam"
 )
 
 // Result is one completed Listening, Reading or Speaking session.
@@ -24,6 +26,11 @@ type Result struct {
 	DurationS int             `json:"durationSeconds"`
 	Detail    json.RawMessage `json:"detail,omitempty"`
 	CreatedAt time.Time       `json:"createdAt"`
+
+	// Speaking only: the automatic assessment, as on Attempt.
+	AutoBand     *float64    `json:"autoBand,omitempty"`
+	AssessStatus string      `json:"assessStatus,omitempty"`
+	Assessment   *Assessment `json:"assessment,omitempty"`
 }
 
 // ModuleSummary is the dashboard line for one module.
@@ -46,13 +53,26 @@ func (s *sqliteStore) CreateResult(ctx context.Context, r *Result) (int64, error
 	return res.LastInsertId()
 }
 
-const resultCols = `id, exam, module, ref_id, title, score, max_score, band, duration_s, detail, created_at`
+const resultCols = `r.id, r.exam, r.module, r.ref_id, r.title, r.score, r.max_score, r.band,
+	r.duration_s, r.detail, r.created_at, s.band, COALESCE(s.status, '')`
+
+const resultsFrom = ` FROM results r
+	LEFT JOIN assessments s ON s.subject = 'result' AND s.subject_id = r.id`
+
+// effectiveResultBand is the band a result counts as: the examiner's
+// where one marked it, the stored (marked or self-assessed) one otherwise.
+const effectiveResultBand = `COALESCE(s.band, r.band)`
+
+// effectiveAttemptBand prefers a teacher's band, then the examiner's,
+// then the candidate's own estimate.
+const effectiveAttemptBand = `COALESCE(t.teacher_band, s.band, t.self_band)`
 
 func scanResult(sc interface{ Scan(...any) error }) (*Result, error) {
 	var r Result
 	var detail string
 	if err := sc.Scan(&r.ID, &r.Exam, &r.Module, &r.RefID, &r.Title, &r.Score,
-		&r.MaxScore, &r.Band, &r.DurationS, &detail, &r.CreatedAt); err != nil {
+		&r.MaxScore, &r.Band, &r.DurationS, &detail, &r.CreatedAt,
+		&r.AutoBand, &r.AssessStatus); err != nil {
 		return nil, err
 	}
 	if detail != "" {
@@ -62,7 +82,7 @@ func scanResult(sc interface{ Scan(...any) error }) (*Result, error) {
 }
 
 func (s *sqliteStore) GetResult(ctx context.Context, id int64) (*Result, error) {
-	row := s.db.QueryRowContext(ctx, `SELECT `+resultCols+` FROM results WHERE id = ?`, id)
+	row := s.db.QueryRowContext(ctx, `SELECT `+resultCols+resultsFrom+` WHERE r.id = ?`, id)
 	r, err := scanResult(row)
 	if errors.Is(err, sql.ErrNoRows) {
 		return nil, ErrNotFound
@@ -74,13 +94,13 @@ func (s *sqliteStore) ListResults(ctx context.Context, exam, module string, limi
 	if limit <= 0 || limit > 200 {
 		limit = 50
 	}
-	q := `SELECT ` + resultCols + ` FROM results WHERE exam = ?`
+	q := `SELECT ` + resultCols + resultsFrom + ` WHERE r.exam = ?`
 	args := []any{exam}
 	if module != "" {
-		q += ` AND module = ?`
+		q += ` AND r.module = ?`
 		args = append(args, module)
 	}
-	q += ` ORDER BY created_at DESC, id DESC LIMIT ?`
+	q += ` ORDER BY r.created_at DESC, r.id DESC LIMIT ?`
 	args = append(args, limit)
 
 	rows, err := s.db.QueryContext(ctx, q, args...)
@@ -101,26 +121,27 @@ func (s *sqliteStore) ListResults(ctx context.Context, exam, module string, limi
 	return out, rows.Err()
 }
 
-// Overview summarises every module for one exam. Writing is read from
-// the attempts table, using the teacher's band where one exists and the
-// candidate's own estimate otherwise.
-func (s *sqliteStore) Overview(ctx context.Context, exam string) ([]ModuleSummary, error) {
+// Overview summarises every module for one exam. A result counts with
+// the examiner's band where there is one. Writing combines the latest
+// Task 1 and Task 2 bands the way the exam does (Task 2 weighs double);
+// with only one task done, that task's band stands in.
+func (s *sqliteStore) Overview(ctx context.Context, examID string) ([]ModuleSummary, error) {
 	out := []ModuleSummary{}
 
 	for _, m := range []string{"listening", "reading", "speaking"} {
 		ms := ModuleSummary{Module: m}
 		err := s.db.QueryRowContext(ctx, `
-			SELECT COUNT(*), MAX(band)
-			  FROM results WHERE exam = ? AND module = ?`, exam, m).
+			SELECT COUNT(*), MAX(`+effectiveResultBand+`)`+resultsFrom+`
+			 WHERE r.exam = ? AND r.module = ?`, examID, m).
 			Scan(&ms.Sessions, &ms.BestBand)
 		if err != nil {
 			return nil, err
 		}
 		if ms.Sessions > 0 {
 			ms.LatestBand, ms.LastAt, err = s.latest(ctx,
-				`SELECT band, created_at FROM results
-				  WHERE exam = ? AND module = ? AND band IS NOT NULL
-				  ORDER BY created_at DESC, id DESC LIMIT 1`, exam, m)
+				`SELECT `+effectiveResultBand+`, r.created_at`+resultsFrom+`
+				  WHERE r.exam = ? AND r.module = ? AND `+effectiveResultBand+` IS NOT NULL
+				  ORDER BY r.created_at DESC, r.id DESC LIMIT 1`, examID, m)
 			if err != nil {
 				return nil, err
 			}
@@ -130,18 +151,33 @@ func (s *sqliteStore) Overview(ctx context.Context, exam string) ([]ModuleSummar
 
 	w := ModuleSummary{Module: "writing"}
 	if err := s.db.QueryRowContext(ctx, `
-		SELECT COUNT(*), MAX(COALESCE(teacher_band, self_band))
-		  FROM attempts WHERE exam = ?`, exam).Scan(&w.Sessions, &w.BestBand); err != nil {
+		SELECT COUNT(*), MAX(`+effectiveAttemptBand+`)`+attemptsFrom+`
+		 WHERE t.exam = ?`, examID).Scan(&w.Sessions, &w.BestBand); err != nil {
 		return nil, err
 	}
 	if w.Sessions > 0 {
-		var err error
-		w.LatestBand, w.LastAt, err = s.latest(ctx,
-			`SELECT COALESCE(teacher_band, self_band), created_at FROM attempts
-			  WHERE exam = ? AND COALESCE(teacher_band, self_band) IS NOT NULL
-			  ORDER BY created_at DESC, id DESC LIMIT 1`, exam)
-		if err != nil {
-			return nil, err
+		var tasks [2]*float64
+		for i, task := range []string{"task1", "task2"} {
+			band, at, err := s.latest(ctx,
+				`SELECT `+effectiveAttemptBand+`, t.created_at`+attemptsFrom+`
+				  WHERE t.exam = ? AND t.task = ? AND `+effectiveAttemptBand+` IS NOT NULL
+				  ORDER BY t.created_at DESC, t.id DESC LIMIT 1`, examID, task)
+			if err != nil {
+				return nil, err
+			}
+			tasks[i] = band
+			if at != nil && (w.LastAt == nil || at.After(*w.LastAt)) {
+				w.LastAt = at
+			}
+		}
+		switch {
+		case tasks[0] != nil && tasks[1] != nil:
+			b := exam.WritingBand(*tasks[0], *tasks[1])
+			w.LatestBand = &b
+		case tasks[1] != nil:
+			w.LatestBand = tasks[1]
+		default:
+			w.LatestBand = tasks[0]
 		}
 	}
 	// Keep the paper order the candidate sits on the day.

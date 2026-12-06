@@ -112,3 +112,46 @@ func TestVisualsLoaded(t *testing.T) {
 		}
 	}
 }
+
+func TestEnrichBreakdown(t *testing.T) {
+	b := mustLoad(t)
+	tst, _ := b.Test("ielts-ac-listening-01")
+	g := tst.Mark(map[string]string{"1": "THORNBURY", "11": "B"})
+
+	if len(g.Sections) != len(tst.Sections) {
+		t.Fatalf("sections = %d, want %d", len(g.Sections), len(tst.Sections))
+	}
+	sum, max := 0, 0
+	for _, s := range g.Sections {
+		sum += s.Score
+		max += s.Max
+	}
+	if sum != g.Score || max != g.Max {
+		t.Errorf("section totals %d/%d, paper %d/%d", sum, max, g.Score, g.Max)
+	}
+	tsum := 0
+	for _, ty := range g.Types {
+		tsum += ty.Max
+		if ty.Label == "" {
+			t.Errorf("type %q has no label", ty.Key)
+		}
+	}
+	if tsum != g.Max {
+		t.Errorf("type maxima sum to %d, want %d", tsum, g.Max)
+	}
+	for _, it := range g.Items {
+		if it.Section == 0 || it.Prompt == "" || it.Type == "" {
+			t.Fatalf("q%d not enriched: %+v", it.Number, it)
+		}
+	}
+
+	// A paper saved before the breakdown existed gets one on read.
+	old := Grade{Score: g.Score, Max: g.Max, Items: make([]Item, len(g.Items))}
+	for i, it := range g.Items {
+		old.Items[i] = Item{Number: it.Number, Given: it.Given, Correct: it.Correct, Answer: it.Answer}
+	}
+	tst.Enrich(&old)
+	if len(old.Sections) != len(g.Sections) || old.Sections[0] != g.Sections[0] {
+		t.Errorf("re-enriched sections %+v, want %+v", old.Sections, g.Sections)
+	}
+}
